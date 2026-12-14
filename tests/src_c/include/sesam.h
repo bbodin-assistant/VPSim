@@ -4,6 +4,10 @@
 #include <stdint.h>
 #include <string.h>
 
+#ifdef SESAM_DISABLED
+#include <qemu.h>
+#endif
+
 /* QEMU-only stub: keep direct test accesses in ordinary zero-initialized RAM. */
 static volatile uint8_t sesam_disabled_mem[2];
 #define sesam_mem sesam_disabled_mem
@@ -26,7 +30,7 @@ static inline void sesam_exec_params(void) {}
 static inline void sesam_start_benchmark(void) {}
 static inline void sesam_end_benchmark(void) {}
 static inline void sesam_list(void) {}
-static inline void sesam_quit(void) {}
+static inline void sesam_quit(void) { qemu_exit(0); }
 static inline void sesam_push_string(const char *str) { (void)str; }
 
 static inline int sesam_collect_output(char *buffer, int max_len) {
