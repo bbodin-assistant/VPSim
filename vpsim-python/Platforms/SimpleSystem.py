@@ -157,7 +157,7 @@ class SimpleSystem(System):
                 level=1,
                 levels_number=1,
                 is_home=0,
-                is_coherent=1,
+                is_coherent=0,
                 inclusion_higher="NINE",
                 inclusion_lower="NINE"
             )
@@ -179,7 +179,7 @@ class SimpleSystem(System):
                 level=1,
                 levels_number=2,
                 is_home=0,
-                is_coherent=1,
+                is_coherent=0,
                 inclusion_higher="NINE",
                 inclusion_lower="NINE"
             )
@@ -211,7 +211,7 @@ class SimpleSystem(System):
                     router_latency=0,
                     link_latency=0,
                     noc_stats_per_initiator_on=0,
-                    is_coherent=1
+                    is_coherent=0
                 )
             )
 
@@ -233,7 +233,7 @@ class SimpleSystem(System):
             l1i_simulate=1,
             levels_number=2,
             is_home=0,
-            is_coherent=1,
+            is_coherent=0,
             inclusion_lower=conf["cache"]["l2"].get("inclusion-l1", "Inclusive"),
             inclusion_higher="NINE"
         )
@@ -269,7 +269,7 @@ class SimpleSystem(System):
             router_latency=0,
             link_latency=0,
             noc_stats_per_initiator_on=0,
-            is_coherent=1
+            is_coherent=0
         )
 
         self.dL1L2 = CoherentInterconnect(
@@ -294,7 +294,7 @@ class SimpleSystem(System):
             router_latency=0,
             link_latency=0,
             noc_stats_per_initiator_on=0,
-            is_coherent=1
+            is_coherent=0
         )
 
         self.cosim_d = self.cosim_il1
@@ -348,12 +348,15 @@ class SimpleSystem(System):
 
         self.dL1L2('home_out_0') >> self.l2('in_data')
 
-        self.l2('out_data') >> self.mem('p1')
 
         # ---- Coherence: L2 -> L1D invalidate path ----
 
         # L2 sends invalidations to the interconnect
         self.l2('out_invalidate') >> self.dL1L2('home_in_0')
+
+        
+        self.l2('out_data') >> self.mem('p1')
+        
 
         # Interconnect forwards invalidations to each L1D
         for i in range(self.smp):
