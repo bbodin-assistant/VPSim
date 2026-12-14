@@ -1,4 +1,34 @@
 /*
+ * VPSIM_EXPECT
+{
+  "files": [
+    {
+      "path": "*_stats.log",
+      "contains": [
+        "[Stats] (global) real_execution_time",
+        "[Stats] (global) sc_simulation_time"
+      ],
+      "count": [
+        {
+          "text": "[Stats] (global) sc_simulation_time",
+          "equals": 1
+        }
+      ]
+    }
+  ],
+  "values": [
+    {
+      "file": "*_stats.log",
+      "name": "simulation_time_ns",
+      "pattern": "\\[Stats\\] \\(global\\) sc_simulation_time\\s+([0-9]+)\\s+ns",
+      "type": "int",
+      "min": 1,
+      "max": 3600000000000
+    }
+  ]
+}
+*/
+/*
  * SESAM-wrapped AArch64 cache hierarchy profile with long measurement windows.
  *
  * The measurement window is deliberately much longer than a +/-1000-cycle
