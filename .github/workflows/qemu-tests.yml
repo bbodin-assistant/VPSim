@@ -6,12 +6,16 @@ on:
       - "tests/src_c/**"
       - "tests/src_asm/**"
       - "tests/linker/**"
+      - "tests/CMakeLists.txt"
+      - "Makefile"
       - ".github/workflows/qemu-tests.yml"
   pull_request:
     paths:
       - "tests/src_c/**"
       - "tests/src_asm/**"
       - "tests/linker/**"
+      - "tests/CMakeLists.txt"
+      - "Makefile"
       - ".github/workflows/qemu-tests.yml"
   workflow_dispatch:
 
@@ -129,3 +133,6 @@ jobs:
             fi
             echo "::endgroup::"
           done
+
+      - name: Build and run tests through Makefile
+        run: make test_qemu
