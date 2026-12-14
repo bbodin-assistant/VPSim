@@ -91,3 +91,46 @@ jobs:
             fi
             echo "::endgroup::"
           done
+
+          sesam_sources=(tests/src_c/testcase_sesam_*.c)
+          if (( ${#sesam_sources[@]} == 0 )); then
+            echo "No testcase_sesam_*.c sources found."
+            exit 1
+          fi
+
+          for source in "${sesam_sources[@]}"; do
+            base="$(basename "${source}" .c)"
+            object="build/qemu/elf_build/${base}.o"
+            elf="build/qemu/elf_build/kernel_${base}.elf"
+
+            echo "::group::Build ${base} (SESAM disabled)"
+            aarch64-linux-gnu-gcc \
+              -march=armv8-a+sve \
+              -DSESAM_DISABLED \
+              -ffreestanding -Wall -Wextra -Werror \
+              -fno-stack-protector \
+              -Itests/src_c/include \
+              -c "${source}" -o "${object}"
+
+            aarch64-linux-gnu-ld \
+              -T tests/linker/linker.ld \
+              build/qemu/elf_build/_multicore.o "${object}" -o "${elf}"
+            echo "::endgroup::"
+
+            # These programs return from c_entry instead of exiting QEMU.
+            # The base-address test also specifically expects a live SESAM device.
+            case "${base}" in
+              testcase_sesam_012_benchmark_long_quit_and_loop|\
+              testcase_sesam_012_benchmark_long_quit_only|\
+              testcase_sesam_018_read_base_address)
+                echo "Compile-only: ${base} (requires SESAM or has no semihosting exit)"
+                continue
+                ;;
+            esac
+
+            echo "::group::Run ${base} on QEMU (SESAM disabled)"
+            timeout --signal=TERM --kill-after=10s 60s qemu-system-aarch64 \
+              -M virt,virtualization=off -cpu max,sve=on,sve-max-vq=1 \
+              -nographic -semihosting -smp 4 -kernel "${elf}"
+            echo "::endgroup::"
+          done
