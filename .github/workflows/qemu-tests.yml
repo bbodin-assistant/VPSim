@@ -200,24 +200,6 @@ jobs:
             libglib2.0-dev libpixman-1-dev \
             gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu libc6-dev-arm64-cross
 
-      - name: Install SystemC 2.3.2 from the official GitHub release
-        run: |
-          set -euo pipefail
-          archive="$RUNNER_TEMP/systemc-2.3.2.tar.gz"
-          source_dir="$RUNNER_TEMP/systemc-2.3.2"
-          curl --fail --location --retry 5 --retry-all-errors \
-            https://github.com/accellera-official/systemc/archive/refs/tags/2.3.2.tar.gz \
-            --output "$archive"
-          tar -tzf "$archive" >/dev/null
-          mkdir -p "$source_dir"
-          tar -xzf "$archive" --strip-components=1 -C "$source_dir"
-          cmake -S "$source_dir" -B "$RUNNER_TEMP/systemc-build" \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_INSTALL_PREFIX=/usr/local \
-            -DCMAKE_CXX_STANDARD=11 \
-            -DDISABLE_COPYRIGHT_MESSAGE=ON
-          cmake --build "$RUNNER_TEMP/systemc-build" --parallel 2
-          sudo cmake --install "$RUNNER_TEMP/systemc-build"
       - name: Build VPSim and QEMU debug binaries
         run: make debug
 
