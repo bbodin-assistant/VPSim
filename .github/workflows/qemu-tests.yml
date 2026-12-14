@@ -136,3 +136,18 @@ jobs:
 
       - name: Build and run tests through Makefile
         run: make qemu
+
+  release:
+    name: Build VPSim release
+    needs: qemu-tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+
+    steps:
+      - name: Check out repository (without submodules)
+        uses: actions/checkout@v4
+        with:
+          submodules: false
+
+      - name: Build release
+        run: make release
