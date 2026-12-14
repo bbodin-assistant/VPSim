@@ -7,11 +7,26 @@ cmake_policy(SET CMP0045 NEW)
 
 enable_testing()
 
+find_package(Python3 COMPONENTS Interpreter REQUIRED)
+
 set(TEST_BACKEND "VPSIM" CACHE STRING "Test binary backend: VPSIM or QEMU")
 set_property(CACHE TEST_BACKEND PROPERTY STRINGS VPSIM QEMU)
 if(NOT TEST_BACKEND STREQUAL "VPSIM" AND NOT TEST_BACKEND STREQUAL "QEMU")
     message(FATAL_ERROR "TEST_BACKEND must be VPSIM or QEMU")
 endif()
+
+
+# Unit-test the output validator itself. Keep this in the existing VPSim
+# unittest selection used by the CI Makefile.
+add_test(
+    NAME vpsim.unittest_output_validator
+    COMMAND ${Python3_EXECUTABLE} -m unittest discover
+            -s ${CMAKE_CURRENT_SOURCE_DIR}/scripts
+            -p test_validate_output.py
+)
+set_tests_properties(vpsim.unittest_output_validator PROPERTIES
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/scripts
+)
 
 # ============================================================
 # ARM v8 ELF Compilation Setup
@@ -263,6 +278,31 @@ if(DEFINED VPSIM_OUTPUT AND NOT VPSIM_OUTPUT STREQUAL "" )
             set_tests_properties(${TESTNAME}_run PROPERTIES DEPENDS ${GENERATED_XML})
             set_tests_properties(${TESTNAME}_run PROPERTIES TIMEOUT 3600)
             set_tests_properties(${TESTNAME}_run PROPERTIES ENVIRONMENT SYSTEMC_DISABLE_COPYRIGHT_MESSAGE=1)
+
+            # Validate declared output expectations after each VPSim simulation.
+            # QEMU-only tests do not generate the VPSim stats files.
+            if(TEST_BACKEND STREQUAL "VPSIM")
+                string(REGEX REPLACE "^kernel_(.*)\\.VPSIM$" "\\1"
+                       SOURCE_BASE "${ELF_BASE}")
+                set(SOURCE_FILE "${CMAKE_CURRENT_SOURCE_DIR}/src_c/${SOURCE_BASE}.c")
+                if(EXISTS "${SOURCE_FILE}")
+                    file(READ "${SOURCE_FILE}" SOURCE_CONTENT)
+                    string(FIND "${SOURCE_CONTENT}" "VPSIM_EXPECT" EXPECTATION_INDEX)
+                    if(NOT EXPECTATION_INDEX EQUAL -1)
+                        set(VALIDATION_TEST "${TESTNAME}_validate_output")
+                        add_test(
+                            NAME ${VALIDATION_TEST}
+                            COMMAND ${Python3_EXECUTABLE}
+                                    ${CMAKE_CURRENT_SOURCE_DIR}/scripts/validate_output.py
+                                    --source ${SOURCE_FILE}
+                                    --output-dir ${LOG_DIRECTORY}
+                        )
+                        set_tests_properties(${VALIDATION_TEST} PROPERTIES
+                            DEPENDS ${TESTNAME}_run
+                        )
+                    endif()
+                endif()
+            endif()
 
             get_property(TESTS DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY TESTS)
             #message(STATUS "Tests in this directory: ${TESTS}")        
