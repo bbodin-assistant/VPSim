@@ -81,7 +81,7 @@ jobs:
 
             echo "::group::Run ${base} on QEMU"
             timeout --signal=TERM --kill-after=10s 60s qemu-system-aarch64 \
-              -M virt -cpu max,sve=true -nographic -semihosting -smp 4 \
+              -M virt -cpu max,sve=on,sve-max-vq=1 -nographic -semihosting -smp 4 \
               -kernel "${elf}"
             echo "::endgroup::"
           done
