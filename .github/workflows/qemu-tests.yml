@@ -34,7 +34,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends \
-            gcc-aarch64-linux-gnu qemu-system-arm ipxe-qemu
+            gcc-aarch64-linux-gnu libc6-dev-arm64-cross qemu-system-arm ipxe-qemu
 
       - name: Verify tools
         run: |
