@@ -2,6 +2,7 @@
 #define __SESAM__
 
 #include <stdint.h>
+#include <stddef.h>
 #include <string.h>
 
 #ifdef SESAM_DISABLED
