@@ -1,60 +1,87 @@
-name: Compile AArch64 tests
+name: QEMU tests
 
 on:
   push:
     paths:
       - "tests/src_c/**"
       - "tests/src_asm/**"
-      - ".github/workflows/compile-tests.yml"
+      - "tests/linker/**"
+      - ".github/workflows/qemu-tests.yml"
   pull_request:
     paths:
       - "tests/src_c/**"
       - "tests/src_asm/**"
-      - ".github/workflows/compile-tests.yml"
+      - "tests/linker/**"
+      - ".github/workflows/qemu-tests.yml"
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
-  compile-tests:
-    name: Compile tests (AArch64 + SVE)
+  qemu-tests:
+    name: Build and run QEMU test cases
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
 
     steps:
-      - name: Check out repository
+      - name: Check out repository (without submodules)
         uses: actions/checkout@v4
+        with:
+          submodules: false
 
-      - name: Install AArch64 cross-compiler
+      - name: Install AArch64 toolchain and QEMU
         run: |
           sudo apt-get update
-          sudo apt-get install --yes gcc-aarch64-linux-gnu
+          sudo apt-get install --yes --no-install-recommends \
+            gcc-aarch64-linux-gnu qemu-system-arm
 
-      - name: Verify compiler target and SVE support
+      - name: Verify tools
         run: |
-          aarch64-linux-gnu-gcc -dumpmachine
-          aarch64-linux-gnu-gcc -march=armv8-a+sve -Q --help=target             | grep -E '^[[:space:]]+-march='
+          aarch64-linux-gnu-gcc --version
+          aarch64-linux-gnu-gcc -march=armv8-a+sve -Q --help=target | grep -E '^[[:space:]]+-march='
+          qemu-system-aarch64 --version
 
-      - name: Compile C test sources
+      - name: Assemble shared startup code
+        run: |
+          mkdir -p build/qemu/elf_build
+          aarch64-linux-gnu-as -march=armv8-a+sve \
+            tests/src_asm/_multicore.S \
+            -o build/qemu/elf_build/_multicore.o
+
+      - name: Compile, link, and run QEMU tests
         shell: bash
         run: |
           set -euo pipefail
-
-          mkdir -p build/test-objects
           shopt -s nullglob
-          sources=(tests/src_c/testcase_*.c)
+          sources=(tests/src_c/testcase_qemu_*.c)
 
           if (( ${#sources[@]} == 0 )); then
-            echo "No C test sources found."
+            echo "No testcase_qemu_*.c sources found."
             exit 1
           fi
 
           for source in "${sources[@]}"; do
-            object="build/test-objects/$(basename "${source%.c}").o"
-            echo "Compiling ${source}"
+            base="$(basename "${source}" .c)"
+            object="build/qemu/elf_build/${base}.o"
+            elf="build/qemu/elf_build/kernel_${base}.elf"
+
+            echo "::group::Build ${base}"
             aarch64-linux-gnu-gcc \
               -march=armv8-a+sve \
-              -ffreestanding \
-              -Wall -Wextra -Werror \
+              -ffreestanding -Wall -Wextra -Werror \
               -fno-stack-protector \
               -Itests/src_c/include \
-              -c "${source}" \
-              -o "${object}"
+              -c "${source}" -o "${object}"
+
+            aarch64-linux-gnu-ld \
+              -T tests/linker/linker.ld \
+              build/qemu/elf_build/_multicore.o "${object}" -o "${elf}"
+            echo "::endgroup::"
+
+            echo "::group::Run ${base} on QEMU"
+            timeout 5s qemu-system-aarch64 \
+              -M virt -cpu max,sve=true -nographic -semihosting -smp 4 \
+              -kernel "${elf}"
+            echo "::endgroup::"
           done
