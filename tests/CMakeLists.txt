@@ -56,7 +56,7 @@ file(GLOB SESAM_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/src_c/testcase_sesam_*.c")
 function(compile_and_link_sources SOURCES EXTRA_INCLUDE_DIRS)
     foreach(C_SOURCE ${SOURCES})
         get_filename_component(C_BASE ${C_SOURCE} NAME_WE)
-        set(ELF_NAME "kernel_${C_BASE}.elf")
+        set(ELF_NAME "kernel_${C_BASE}.${TEST_BACKEND}.elf")
 
         # Select compile-time behavior for the requested binary backend.
         set(SOURCE_CFLAGS ${CFLAGS})
@@ -130,20 +130,20 @@ add_custom_target(compile_elfs ALL
 # Direct QEMU System Tests (using local qemu-system-aarch64 directly)
 # ===================================================================
 
-find_program(QEMU_SYSTEM_AARCH64 qemu-system-aarch64 REQUIRED)
+if(TEST_BACKEND STREQUAL "QEMU")
+    find_program(QEMU_SYSTEM_AARCH64 qemu-system-aarch64 REQUIRED)
 
-foreach(ELF ${GENERATED_ELFS})
-    get_filename_component(ELF_BASE ${ELF} NAME_WE)
+    foreach(ELF ${GENERATED_ELFS})
+        get_filename_component(ELF_BASE ${ELF} NAME_WE)
+        set(QEMU_TEST_NAME "qemu_local_${ELF_BASE}")
 
-    # Create a test name for direct qemu execution
-    set(QEMU_TEST_NAME "qemu_local_${ELF_BASE}")
-
-    add_test(
-        NAME ${QEMU_TEST_NAME}
-        COMMAND ${QEMU_SYSTEM_AARCH64} -M virt,virtualization=off -m 2G -cpu max,sve=on,sve-max-vq=1 -nographic -semihosting -smp 4 -kernel ${ELF}
-    )
-    set_tests_properties(${QEMU_TEST_NAME} PROPERTIES TIMEOUT 60)
-endforeach()
+        add_test(
+            NAME ${QEMU_TEST_NAME}
+            COMMAND ${QEMU_SYSTEM_AARCH64} -M virt,virtualization=off -m 2G -cpu max,sve=on,sve-max-vq=1 -nographic -semihosting -smp 4 -kernel ${ELF}
+        )
+        set_tests_properties(${QEMU_TEST_NAME} PROPERTIES TIMEOUT 60)
+    endforeach()
+endif()
 
 
 
