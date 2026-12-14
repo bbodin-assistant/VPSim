@@ -67,6 +67,16 @@ class OutputValidatorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValidationError, "occurs 2 times"):
             validate(self.source, self.output)
 
+    def test_float_value_at_inclusive_bounds_passes(self):
+        with (self.output / "run_stats.log").open("a", encoding="utf-8") as stream:
+            stream.write("load_rate 1.25 MB_per_cycle\\n")
+        self.set_spec({"values": [{
+            "file": "*_stats.log", "name": "load_rate",
+            "pattern": r"load_rate\\s+([0-9]+\\.[0-9]+)",
+            "type": "float", "min": 1.25, "max": 1.25,
+        }]})
+        validate(self.source, self.output)
+
     def test_value_below_lower_bound_fails(self):
         self.set_spec({"values": [{
             "file": "*_stats.log", "name": "time",
