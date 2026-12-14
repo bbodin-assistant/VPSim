@@ -108,8 +108,8 @@ static uint64_t measure_stores(uint64_t count)
         "subs %2, %2, #1\n\t"
         "b.ne 1b\n\t"
         "dsb sy\n\t"
-        : 
-        : "r"(value), "r"(address), "r"(count)
+        : "+r"(count)
+        : "r"(value), "r"(address)
         : "memory", "cc");
     compiler_barrier();
     end = pmu_read_cycles();
