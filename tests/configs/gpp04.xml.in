@@ -64,12 +64,6 @@
 			<value>max,sve=true</value>
 			<provider>qemuslave</provider>
 		</ModelProviderParam2>
-		<ModelProviderParam2 name="ModelProviderParam26">
-			<domain>1</domain>
-			<option>-nic</option>
-			<value>none</value>
-			<provider>qemuslave</provider>
-		</ModelProviderParam2>
 		<Interconnect name="system_bus">
 			<domain>1</domain>
 			<latency>2000</latency>
@@ -814,6 +808,26 @@
 			<irq>3</irq>
 			<provider>qemuslave</provider>
 		</ModelProviderDev>
+		<ModelProviderDev name="net0">
+			<domain>1</domain>
+			<model>virtio-mmio</model>
+			<base_address>169869312</base_address>
+			<size>4096</size>
+			<irq>42</irq>
+			<provider>qemuslave</provider>
+		</ModelProviderDev>
+		<ModelProviderParam2 name="ModelProviderParam28">
+			<domain>1</domain>
+			<option>-device</option>
+			<value>virtio-net-device,netdev=net0</value>
+			<provider>qemuslave</provider>
+		</ModelProviderParam2>
+		<ModelProviderParam2 name="ModelProviderParam29">
+			<domain>1</domain>
+			<option>-netdev</option>
+			<value>user,net=192.168.0.0/24,id=net0</value>
+			<provider>qemuslave</provider>
+		</ModelProviderParam2>
 		<ModelProviderDev name="ModelProviderDev3">
 			<domain>1</domain>
 			<model>pl031</model>
