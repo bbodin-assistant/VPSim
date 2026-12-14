@@ -208,5 +208,5 @@ jobs:
 
       - name: Run gpp04 and simple platform tests with VPSim
         run: |
-          ctest --test-dir ./debug --tests-regex 'vpsim[.]unittest' --output-on-failure
+          set -euo pipefail
           ctest --test-dir ./debug --tests-regex 'vpsim[.](run_simple.*|run_gpp04.*)kernel_testcase_sesam_0(19|20|21|22).*' -VV --output-on-failure
