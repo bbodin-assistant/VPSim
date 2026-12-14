@@ -144,6 +144,9 @@ jobs:
       - name: Build and run tests through Makefile
         run: make qemu
 
+      - name: Test output validator
+        run: ctest --test-dir build_test_qemu -R 'vpsim[.]unittest_output_validator' --output-on-failure
+
   release:
     name: Build VPSim release
     needs: qemu-tests
