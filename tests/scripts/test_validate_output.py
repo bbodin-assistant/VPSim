@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from validate_output import ValidationError, validate
+from validate_output import ValidationError, load_expectations, validate
 
 
 class OutputValidatorTests(unittest.TestCase):
@@ -27,6 +27,20 @@ class OutputValidatorTests(unittest.TestCase):
             "/* VPSIM_EXPECT\n" + json.dumps(spec) + "\n*/\n",
             encoding="utf-8",
         )
+
+    def test_repository_c_expectation_comments_parse(self):
+        source_dir = Path(__file__).resolve().parents[1] / "src_c"
+        cases = [
+            "testcase_sesam_019_pmu_microbench.c",
+            "testcase_sesam_020_pmu_bandwidth.c",
+            "testcase_sesam_021_cache_hierarchy.c",
+            "testcase_sesam_022_cache_hierarchy_robust.c",
+        ]
+        for case in cases:
+            with self.subTest(case=case):
+                spec = load_expectations(source_dir / case)
+                self.assertEqual(len(spec["files"]), 1)
+                self.assertEqual(len(spec["values"]), 1)
 
     def test_all_supported_checks(self):
         self.set_spec({
