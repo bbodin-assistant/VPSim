@@ -10,7 +10,7 @@ import sys
 from pathlib import Path, PurePosixPath
 
 
-MARKER_RE = re.compile(r"/\*\s*VPSIM_EXPECT\s*(.*?)\*/", re.DOTALL)
+MARKER_RE = re.compile(r"/\*\s*\*?\s*VPSIM_EXPECT\s*(.*?)\*/", re.DOTALL)
 
 
 class ValidationError(Exception):
