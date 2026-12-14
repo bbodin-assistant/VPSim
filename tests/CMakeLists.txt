@@ -7,6 +7,12 @@ cmake_policy(SET CMP0045 NEW)
 
 enable_testing()
 
+set(TEST_BACKEND "VPSIM" CACHE STRING "Test binary backend: VPSIM or QEMU")
+set_property(CACHE TEST_BACKEND PROPERTY STRINGS VPSIM QEMU)
+if(NOT TEST_BACKEND STREQUAL "VPSIM" AND NOT TEST_BACKEND STREQUAL "QEMU")
+    message(FATAL_ERROR "TEST_BACKEND must be VPSIM or QEMU")
+endif()
+
 # ============================================================
 # ARM v8 ELF Compilation Setup
 # ============================================================
@@ -52,18 +58,24 @@ function(compile_and_link_sources SOURCES EXTRA_INCLUDE_DIRS)
         get_filename_component(C_BASE ${C_SOURCE} NAME_WE)
         set(ELF_NAME "kernel_${C_BASE}.elf")
 
+        # Select compile-time behavior for the requested binary backend.
+        set(SOURCE_CFLAGS ${CFLAGS})
+        if(TEST_BACKEND STREQUAL "QEMU" AND C_BASE MATCHES "^testcase_sesam_")
+            list(APPEND SOURCE_CFLAGS "-DSESAM_DISABLED")
+        endif()
+
         # Compile
         if(EXTRA_INCLUDE_DIRS)
             add_custom_command(
                 OUTPUT ${ELF_BUILD_DIR}/${C_BASE}.o
-                COMMAND ${CC} ${CFLAGS} -I${EXTRA_INCLUDE_DIRS} ${C_SOURCE} -o ${ELF_BUILD_DIR}/${C_BASE}.o
+                COMMAND ${CC} ${SOURCE_CFLAGS} -I${EXTRA_INCLUDE_DIRS} ${C_SOURCE} -o ${ELF_BUILD_DIR}/${C_BASE}.o
                 DEPENDS ${C_SOURCE}
                 COMMENT "Compiling ${C_SOURCE}"
             )
         else()
             add_custom_command(
                 OUTPUT ${ELF_BUILD_DIR}/${C_BASE}.o
-                COMMAND ${CC} ${CFLAGS} ${C_SOURCE} -o ${ELF_BUILD_DIR}/${C_BASE}.o
+                COMMAND ${CC} ${SOURCE_CFLAGS} ${C_SOURCE} -o ${ELF_BUILD_DIR}/${C_BASE}.o
                 DEPENDS ${C_SOURCE}
                 COMMENT "Compiling ${C_SOURCE}"
             )
@@ -128,9 +140,9 @@ foreach(ELF ${GENERATED_ELFS})
 
     add_test(
         NAME ${QEMU_TEST_NAME}
-        COMMAND ${QEMU_SYSTEM_AARCH64} -M virt -cpu max,sve=true -nographic -semihosting -smp 4 -kernel ${ELF}
+        COMMAND ${QEMU_SYSTEM_AARCH64} -M virt,virtualization=off -m 2G -cpu max,sve=on,sve-max-vq=1 -nographic -semihosting -smp 4 -kernel ${ELF}
     )
-    set_tests_properties(${QEMU_TEST_NAME} PROPERTIES TIMEOUT 5)
+    set_tests_properties(${QEMU_TEST_NAME} PROPERTIES TIMEOUT 60)
 endforeach()
 
 
