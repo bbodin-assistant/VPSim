@@ -39,7 +39,7 @@ class OutputValidatorTests(unittest.TestCase):
             "values": [{
                 "file": "*_stats.log",
                 "name": "simulation_time",
-                "pattern": r"sc_simulation_time\\s+([0-9]+)\\s+ns",
+                "pattern": r"sc_simulation_time\s+([0-9]+)\s+ns",
                 "type": "int",
                 "min": 1000,
                 "max": 1500,
@@ -70,7 +70,7 @@ class OutputValidatorTests(unittest.TestCase):
     def test_value_below_lower_bound_fails(self):
         self.set_spec({"values": [{
             "file": "*_stats.log", "name": "time",
-            "pattern": r"sc_simulation_time\\s+([0-9]+)\\s+ns",
+            "pattern": r"sc_simulation_time\s+([0-9]+)\s+ns",
             "type": "int", "min": 1300, "max": 1500,
         }]})
         with self.assertRaisesRegex(ValidationError, "outside inclusive range"):
@@ -79,7 +79,7 @@ class OutputValidatorTests(unittest.TestCase):
     def test_value_above_upper_bound_fails(self):
         self.set_spec({"values": [{
             "file": "*_stats.log", "name": "time",
-            "pattern": r"sc_simulation_time\\s+([0-9]+)\\s+ns",
+            "pattern": r"sc_simulation_time\s+([0-9]+)\s+ns",
             "type": "int", "min": 1000, "max": 1200,
         }]})
         with self.assertRaisesRegex(ValidationError, "outside inclusive range"):
@@ -87,10 +87,10 @@ class OutputValidatorTests(unittest.TestCase):
 
     def test_ambiguous_value_fails(self):
         with (self.output / "run_stats.log").open("a", encoding="utf-8") as stream:
-            stream.write("sc_simulation_time 1400 ns\\n")
+            stream.write("sc_simulation_time 1400 ns\n")
         self.set_spec({"values": [{
             "file": "*_stats.log", "name": "time",
-            "pattern": r"sc_simulation_time\\s+([0-9]+)\\s+ns",
+            "pattern": r"sc_simulation_time\s+([0-9]+)\s+ns",
             "type": "int", "min": 1000, "max": 1500,
         }]})
         with self.assertRaisesRegex(ValidationError, "matched 2 times"):
