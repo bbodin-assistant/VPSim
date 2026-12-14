@@ -1,4 +1,34 @@
 /*
+ * VPSIM_EXPECT
+{
+  "files": [
+    {
+      "path": "*_stats.log",
+      "contains": [
+        "[Stats] (global) real_execution_time",
+        "[Stats] (global) sc_simulation_time"
+      ],
+      "count": [
+        {
+          "text": "[Stats] (global) sc_simulation_time",
+          "equals": 1
+        }
+      ]
+    }
+  ],
+  "values": [
+    {
+      "file": "*_stats.log",
+      "name": "simulation_time_ns",
+      "pattern": "\\[Stats\\] \\(global\\) sc_simulation_time\\s+([0-9]+)\\s+ns",
+      "type": "int",
+      "min": 1,
+      "max": 3600000000000
+    }
+  ]
+}
+*/
+/*
  * SESAM-wrapped AArch64 PMU latency-oriented microbenchmark.
  * Benchmark mode covers the PMU workloads, not initialization.
  */
