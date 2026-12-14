@@ -84,13 +84,15 @@ jobs:
               set +e
               timeout --signal=TERM --kill-after=2s 5s qemu-system-aarch64 \
                 -M virt,virtualization=off -cpu max,sve=on,sve-max-vq=1 \
-                -nographic -semihosting -smp 4 -d int,guest_errors \
+                -nographic -semihosting -smp 4 -d int,cpu,guest_errors \
                 -D build/qemu/elf_build/qemu-sve-debug.log -kernel "${elf}"
               status=$?
               set -e
               if (( status != 0 )); then
                 echo "QEMU SVE diagnostic trace (last 100 lines):"
                 tail -n 100 build/qemu/elf_build/qemu-sve-debug.log || true
+                echo "Disassembly around the faulting address:"
+                aarch64-linux-gnu-objdump -d "${elf}" | grep -A8 -B8 -i '400005cc' || true
                 exit "${status}"
               fi
             else
