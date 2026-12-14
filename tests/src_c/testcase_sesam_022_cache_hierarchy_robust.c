@@ -5,7 +5,7 @@
  * CONTAINS  "[Stats] (global) sc_simulation_time"
  * ABSENT    "ERROR"
  * OCCURS    "[Stats] (global) sc_simulation_time" = 1
- * IN_RANGE  "\\[Stats\\] \\(global\\) sc_simulation_time\\s+([0-9]+)\\s+ns" = 1..3600000000000
+ * IN_RANGE  "\[Stats\] \(global\) sc_simulation_time\s+([0-9]+)\s+ns" = 1..3600000000000
  */
 /*
  * SESAM-wrapped AArch64 cache hierarchy profile with long measurement windows.
