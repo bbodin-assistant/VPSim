@@ -1,0 +1,197 @@
+name: QEMU tests
+
+on:
+  push:
+    paths:
+      - "tests/src_c/**"
+      - "tests/src_asm/**"
+      - "tests/linker/**"
+      - "tests/CMakeLists.txt"
+      - "Makefile"
+      - ".github/workflows/qemu-tests.yml"
+  pull_request:
+    paths:
+      - "tests/src_c/**"
+      - "tests/src_asm/**"
+      - "tests/linker/**"
+      - "tests/CMakeLists.txt"
+      - "Makefile"
+      - ".github/workflows/qemu-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  qemu-tests:
+    name: Build and run QEMU test cases
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+
+    steps:
+      - name: Check out repository (without submodules)
+        uses: actions/checkout@v4
+        with:
+          submodules: false
+
+      - name: Install AArch64 toolchain and QEMU
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends \
+            gcc-aarch64-linux-gnu libc6-dev-arm64-cross qemu-system-arm ipxe-qemu
+
+      - name: Verify tools
+        run: |
+          aarch64-linux-gnu-gcc --version
+          aarch64-linux-gnu-gcc -march=armv8-a+sve -Q --help=target | grep -E '^[[:space:]]+-march='
+          qemu-system-aarch64 --version
+
+      - name: Assemble shared startup code
+        run: |
+          mkdir -p build/qemu/elf_build
+          aarch64-linux-gnu-as -march=armv8-a+sve \
+            tests/src_asm/_multicore.S \
+            -o build/qemu/elf_build/_multicore.o
+
+      - name: Compile, link, and run QEMU tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          sources=(tests/src_c/testcase_qemu_*.c)
+
+          if (( ${#sources[@]} == 0 )); then
+            echo "No testcase_qemu_*.c sources found."
+            exit 1
+          fi
+
+          for source in "${sources[@]}"; do
+            base="$(basename "${source}" .c)"
+            object="build/qemu/elf_build/${base}.o"
+            elf="build/qemu/elf_build/kernel_${base}.elf"
+
+            echo "::group::Build ${base}"
+            aarch64-linux-gnu-gcc \
+              -march=armv8-a+sve \
+              -ffreestanding -Wall -Wextra -Werror \
+              -fno-stack-protector \
+              -Itests/src_c/include \
+              -c "${source}" -o "${object}"
+
+            aarch64-linux-gnu-ld \
+              -T tests/linker/linker.ld \
+              build/qemu/elf_build/_multicore.o "${object}" -o "${elf}"
+            echo "::endgroup::"
+
+            echo "::group::Run ${base} on QEMU"
+            if [[ "${base}" == "testcase_qemu_006_small_float_sve" ]]; then
+              timeout --signal=TERM --kill-after=10s 60s qemu-system-aarch64 \
+                -M virt,virtualization=off -m 2G -cpu max,sve=on,sve-max-vq=1 \
+                -nographic -semihosting -smp 4 -kernel "${elf}"
+            else
+              timeout --signal=TERM --kill-after=10s 60s qemu-system-aarch64 \
+                -M virt,virtualization=off -cpu max,sve=on,sve-max-vq=1 -nographic -semihosting -smp 4 \
+                -kernel "${elf}"
+            fi
+            echo "::endgroup::"
+          done
+
+          sesam_sources=(tests/src_c/testcase_sesam_*.c)
+          if (( ${#sesam_sources[@]} == 0 )); then
+            echo "No testcase_sesam_*.c sources found."
+            exit 1
+          fi
+
+          for source in "${sesam_sources[@]}"; do
+            base="$(basename "${source}" .c)"
+            object="build/qemu/elf_build/${base}.o"
+            elf="build/qemu/elf_build/kernel_${base}.elf"
+
+            echo "::group::Build ${base} (SESAM disabled)"
+            aarch64-linux-gnu-gcc \
+              -march=armv8-a+sve \
+              -DSESAM_DISABLED \
+              -ffreestanding -Wall -Wextra -Werror \
+              -fno-stack-protector \
+              -Itests/src_c/include \
+              -c "${source}" -o "${object}"
+
+            aarch64-linux-gnu-ld \
+              -T tests/linker/linker.ld \
+              build/qemu/elf_build/_multicore.o "${object}" -o "${elf}"
+            echo "::endgroup::"
+
+            echo "::group::Run ${base} on QEMU (SESAM disabled)"
+            if [[ "${base}" == "testcase_sesam_013_benchmark_small_float_sve" ]]; then
+              timeout --signal=TERM --kill-after=10s 60s qemu-system-aarch64 \
+                -M virt,virtualization=off -m 2G -cpu max,sve=on,sve-max-vq=1 \
+                -nographic -semihosting -smp 4 -kernel "${elf}"
+            else
+              timeout --signal=TERM --kill-after=10s 60s qemu-system-aarch64 \
+                -M virt,virtualization=off -cpu max,sve=on,sve-max-vq=1 \
+                -nographic -semihosting -smp 4 -kernel "${elf}"
+            fi
+            echo "::endgroup::"
+          done
+
+      - name: Build and run tests through Makefile
+        run: make qemu
+
+  release:
+    name: Build VPSim release
+    needs: qemu-tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+
+    steps:
+      - name: Check out repository and submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Install release build dependencies
+        run: |
+          # The hosted runner's Microsoft feed can return HTTP 403; it is not
+          # needed for this build, so disable that source before updating APT.
+          for source in $(grep -rl 'packages.microsoft.com' /etc/apt/sources.list.d 2>/dev/null || true); do
+            sudo mv "$source" "$source.disabled"
+          done
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends \
+            build-essential cmake ninja-build pkg-config python3 python-is-python3 \
+            libglib2.0-dev libpixman-1-dev \
+            gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu libc6-dev-arm64-cross
+
+      - name: Build release
+        run: make release
+
+  vpsim-tests:
+    name: Build and run VPSim tests (gpp04 and simple)
+    needs: qemu-tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+
+    steps:
+      - name: Check out repository and submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Install VPSim build dependencies
+        run: |
+          # The hosted runner's Microsoft feed can return HTTP 403; it is not
+          # needed for this build, so disable that source before updating APT.
+          for source in $(grep -rl 'packages.microsoft.com' /etc/apt/sources.list.d 2>/dev/null || true); do
+            sudo mv "$source" "$source.disabled"
+          done
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends \
+            build-essential cmake ninja-build pkg-config python3 python-is-python3 \
+            libglib2.0-dev libpixman-1-dev \
+            gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu libc6-dev-arm64-cross
+
+      - name: Build VPSim and QEMU debug binaries
+        run: make debug
+
+      - name: Run gpp04 and simple platform tests with VPSim
+        run: make test

@@ -1,7 +1,7 @@
 
-.PHONY: release debug all
+.PHONY: release debug all vpsim qemu
 
-all : debug/Makefile release/Makefile
+all : debug/Makefile release/Makefile vpsim qemu
 	make -C debug/ install_vpsim install_qemu
 	make -C release/  install_vpsim install_qemu
 
@@ -33,10 +33,14 @@ clean:
 
 
 
-test_only :
+vpsim:
 	cmake -B build_test -S tests
-	cmake --build build_test --target compile_elfs 
-	ctest --test-dir build_test -R qemu_local
+	cmake --build build_test --target compile_elfs
+
+qemu:
+	cmake -B build_test_qemu -S tests -DTEST_BACKEND=QEMU
+	cmake --build build_test_qemu --target compile_elfs
+	ctest --test-dir build_test_qemu -R qemu_local --output-on-failure
 
 .PHONY: docker
 
