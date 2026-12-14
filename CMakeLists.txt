@@ -106,6 +106,7 @@ add_custom_target(qemu7
         --disable-libdaxctl                         # (old)
         --disable-libnfs                             # (old)
       # Networking
+        --enable-slirp=git
         --disable-l2tpv3
       #  --disable-slirp # This completely remove networking haha
         --disable-netmap
