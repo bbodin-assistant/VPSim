@@ -1,0 +1,24 @@
+stages:
+  - qemu-tests
+
+variables:
+  # The QEMU-only test flow uses files from the main repository only.
+  GIT_SUBMODULE_STRATEGY: none
+
+qemu-tests:
+  stage: qemu-tests
+  image: ubuntu:24.04
+  timeout: 15 minutes
+  before_script:
+    - apt-get update
+    - DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends
+        make
+        cmake
+        gcc-aarch64-linux-gnu
+        qemu-system-arm
+    - aarch64-linux-gnu-gcc --version
+    - qemu-system-aarch64 --version
+  script:
+    # Reuse the existing Makefile target: configure tests/, build the AArch64
+    # ELFs, then run the qemu_local CTest cases. No VPSim build is performed.
+    - make test_only
