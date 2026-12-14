@@ -203,5 +203,10 @@ jobs:
       - name: Build VPSim and QEMU debug binaries
         run: make debug
 
+      - name: Build VPSim test ELFs
+        run: cmake --build debug --target compile_elfs
+
       - name: Run gpp04 and simple platform tests with VPSim
-        run: make test
+        run: |
+          ctest --test-dir ./debug --tests-regex 'vpsim[.]unittest' --output-on-failure
+          ctest --test-dir ./debug --tests-regex 'vpsim[.](run_simple.*|run_gpp04.*)' -VV
