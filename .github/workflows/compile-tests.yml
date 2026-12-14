@@ -1,0 +1,60 @@
+name: Compile AArch64 tests
+
+on:
+  push:
+    paths:
+      - "tests/src_c/**"
+      - "tests/src_asm/**"
+      - ".github/workflows/compile-tests.yml"
+  pull_request:
+    paths:
+      - "tests/src_c/**"
+      - "tests/src_asm/**"
+      - ".github/workflows/compile-tests.yml"
+  workflow_dispatch:
+
+jobs:
+  compile-tests:
+    name: Compile tests (AArch64 + SVE)
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install AArch64 cross-compiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes gcc-aarch64-linux-gnu
+
+      - name: Verify compiler target and SVE support
+        run: |
+          aarch64-linux-gnu-gcc -dumpmachine
+          aarch64-linux-gnu-gcc -march=armv8-a+sve -Q --help=target             | grep -E '^[[:space:]]+-march='
+
+      - name: Compile C test sources
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          mkdir -p build/test-objects
+          shopt -s nullglob
+          sources=(tests/src_c/testcase_*.c)
+
+          if (( ${#sources[@]} == 0 )); then
+            echo "No C test sources found."
+            exit 1
+          fi
+
+          for source in "${sources[@]}"; do
+            object="build/test-objects/$(basename "${source%.c}").o"
+            echo "Compiling ${source}"
+            aarch64-linux-gnu-gcc \
+              -march=armv8-a+sve \
+              -ffreestanding \
+              -Wall -Wextra -Werror \
+              -fno-stack-protector \
+              -Itests/src_c/include \
+              -c "${source}" \
+              -o "${object}"
+          done
