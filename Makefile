@@ -38,6 +38,11 @@ test_only :
 	cmake --build build_test --target compile_elfs 
 	ctest --test-dir build_test -R qemu_local
 
+test_qemu:
+	cmake -B build_test_qemu -S tests -DTEST_BACKEND=QEMU
+	cmake --build build_test_qemu --target compile_elfs
+	ctest --test-dir build_test_qemu -R qemu_local --output-on-failure
+
 .PHONY: docker
 
 docker:
