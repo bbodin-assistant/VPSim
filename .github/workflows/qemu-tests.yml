@@ -135,4 +135,4 @@ jobs:
           done
 
       - name: Build and run tests through Makefile
-        run: make test_qemu
+        run: make qemu
