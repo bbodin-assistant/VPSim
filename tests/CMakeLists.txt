@@ -107,8 +107,11 @@ endfunction()
 set(GENERATED_ELFS "")
 set(ALL_ELF_OUTPUTS "")
 
-# Compile and link QEMU test cases (always available)
-compile_and_link_sources("${QEMU_SOURCES}" "")
+# QEMU-only cases run with the direct QEMU backend. VPSim runs SESAM
+# cases so benchmark start/end commands reach the simulator.
+if(TEST_BACKEND STREQUAL "QEMU")
+    compile_and_link_sources("${QEMU_SOURCES}" "")
+endif()
 compile_and_link_sources("${SESAM_SOURCES}" "")
 
 
