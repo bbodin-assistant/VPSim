@@ -182,7 +182,7 @@ jobs:
       - name: Check out repository and submodules
         uses: actions/checkout@v4
         with:
-          submodules: true
+          submodules: recursive
 
       - name: Install VPSim build dependencies
         run: |
