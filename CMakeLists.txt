@@ -137,8 +137,6 @@ add_custom_target(qemu7
         --disable-fuzzing
         --disable-plugins
      # Firmware
-        --disable-blobs                        # (old)
-        --disable-install-blobs
     # User-mode
     --disable-linux-user
         ${QEMU_ENABLE_DEBUG}
