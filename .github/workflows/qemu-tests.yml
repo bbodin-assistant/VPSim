@@ -16,6 +16,7 @@ on:
       - "tests/src_asm/**"
       - "tests/linker/**"
       - "tests/CMakeLists.txt"
+      - "tests/scripts/**"
       - "Makefile"
       - ".github/workflows/qemu-tests.yml"
   workflow_dispatch:
