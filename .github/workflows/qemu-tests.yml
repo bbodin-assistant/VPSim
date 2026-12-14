@@ -144,10 +144,18 @@ jobs:
     timeout-minutes: 90
 
     steps:
-      - name: Check out repository (without submodules)
+      - name: Check out repository and submodules
         uses: actions/checkout@v4
         with:
-          submodules: false
+          submodules: recursive
+
+      - name: Install release build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends \
+            build-essential cmake ninja-build pkg-config python3 python-is-python3 \
+            libglib2.0-dev libpixman-1-dev \
+            gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu libc6-dev-arm64-cross
 
       - name: Build release
         run: make release
