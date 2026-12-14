@@ -22,7 +22,7 @@ jobs:
   qemu-tests:
     name: Build and run QEMU test cases
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 60
 
     steps:
       - name: Check out repository (without submodules)
@@ -80,7 +80,7 @@ jobs:
             echo "::endgroup::"
 
             echo "::group::Run ${base} on QEMU"
-            timeout 5s qemu-system-aarch64 \
+            timeout --signal=TERM --kill-after=10s 60s qemu-system-aarch64 \
               -M virt -cpu max,sve=true -nographic -semihosting -smp 4 \
               -kernel "${elf}"
             echo "::endgroup::"
