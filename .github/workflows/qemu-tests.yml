@@ -117,17 +117,6 @@ jobs:
               build/qemu/elf_build/_multicore.o "${object}" -o "${elf}"
             echo "::endgroup::"
 
-            # These programs return from c_entry instead of exiting QEMU.
-            # The base-address test also specifically expects a live SESAM device.
-            case "${base}" in
-              testcase_sesam_012_benchmark_long_quit_and_loop|\
-              testcase_sesam_012_benchmark_long_quit_only|\
-              testcase_sesam_018_read_base_address)
-                echo "Compile-only: ${base} (requires SESAM or has no semihosting exit)"
-                continue
-                ;;
-            esac
-
             echo "::group::Run ${base} on QEMU (SESAM disabled)"
             timeout --signal=TERM --kill-after=10s 60s qemu-system-aarch64 \
               -M virt,virtualization=off -cpu max,sve=on,sve-max-vq=1 \
