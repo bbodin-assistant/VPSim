@@ -29,7 +29,6 @@ add_custom_target(qemu9
     # COMMAND ${CMAKE_COMMAND} -E echo "Checking out branch ${QEMU_BRANCH}"
     # COMMAND git checkout ${QEMU_BRANCH}
     COMMAND ${QEMU9_SOURCE_DIR}/configure --target-list=aarch64-softmmu
-        --disable-net
         --disable-sparse --disable-sdl --disable-gtk --disable-vnc --disable-xen
         --disable-brlapi --disable-vnc-sasl --disable-vnc-jpeg
         --disable-curses --disable-curl --disable-kvm --disable-bsd-user
@@ -46,7 +45,6 @@ file(MAKE_DIRECTORY ${QEMU7_BINARY_DIR})
 
 add_custom_target(qemu7
         COMMAND ${QEMU7_SOURCE_DIR}/configure --target-list=aarch64-softmmu
-        --disable-net
     # Core / Emulator Features
         --disable-sparse                     # (old)
         --disable-kvm                        # (old)
