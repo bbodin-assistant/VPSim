@@ -38,6 +38,11 @@ jobs:
 
       - name: Install AArch64 toolchain and QEMU
         run: |
+          # The hosted runner's Microsoft feed can return HTTP 403; it is not
+          # needed for this build, so disable that source before updating APT.
+          for source in $(grep -rl 'packages.microsoft.com' /etc/apt/sources.list.d 2>/dev/null || true); do
+            sudo mv "$source" "$source.disabled"
+          done
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends \
             gcc-aarch64-linux-gnu libc6-dev-arm64-cross qemu-system-arm ipxe-qemu
