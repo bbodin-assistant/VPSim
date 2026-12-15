@@ -319,5 +319,11 @@ else()
     message(STATUS "VPSIM_OUTPUT not defined, skipping vpsim tests")
 endif()
 
+# Keep every registered CTest case bounded during failure diagnosis.
+get_property(ALL_VPSIM_TESTS DIRECTORY PROPERTY TESTS)
+if(ALL_VPSIM_TESTS)
+    set_tests_properties(${ALL_VPSIM_TESTS} PROPERTIES TIMEOUT 10)
+endif()
+
 message(STATUS "==== Test generation completed ====")
 message(STATUS "")
