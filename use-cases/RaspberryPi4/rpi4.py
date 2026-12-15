@@ -42,9 +42,9 @@ conf = {
     "log_level" : 1,
 
     "cpu": {
-        "cores": 2,
+        "cores": 4,
         "quantum": 1000,
-        "conversion_factor": 3.0,
+        "conversion_factor": 1.5,
         "qemu_lib" : f"{vpsim_home}/lib/qemu/vpsim-qemu.so",
         "reset_pc" : 0x40000000, # memory base
     },
