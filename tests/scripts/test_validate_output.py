@@ -39,9 +39,9 @@ class OutputValidatorTests(unittest.TestCase):
         for case in cases:
             with self.subTest(case=case):
                 groups = load_expectations(source_dir / case)
-                self.assertEqual(len(groups), 1)
-                self.assertEqual(groups[0]["path"], "*_stats.log")
-                self.assertTrue(groups[0]["checks"])
+                expected_patterns = ["*_stats.log", "*_run.log"]
+                self.assertEqual([group["path"] for group in groups], expected_patterns)
+                self.assertTrue(all(group["checks"] for group in groups))
 
     def test_all_assertions_pass(self):
         self.set_spec(

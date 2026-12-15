@@ -6,6 +6,10 @@
  * ABSENT    "ERROR"
  * OCCURS    "[Stats] (global) sc_simulation_time" = 1
  * IN_RANGE  "\[Stats\] \(global\) sc_simulation_time\s+([0-9]+)\s+ns" = 1..3600000000000
+ * [*_run.log]
+ * CONTAINS  "AArch64 randomized cache hierarchy latency profile"
+ * OCCURS    "cache_profile working_set_bytes=" = 12
+ * CONTAINS  "Cache hierarchy profile complete"
  */
 /*
  * SESAM-wrapped AArch64 cache hierarchy latency profile.

@@ -6,6 +6,12 @@
  * ABSENT    "ERROR"
  * OCCURS    "[Stats] (global) sc_simulation_time" = 1
  * IN_RANGE  "\[Stats\] \(global\) sc_simulation_time\s+([0-9]+)\s+ns" = 1..3600000000000
+ * [*_run.log]
+ * CONTAINS  "AArch64 PMU bandwidth/throughput-oriented benchmark"
+ * OCCURS    "load_bandwidth count=" = 3
+ * OCCURS    "store_bandwidth count=" = 3
+ * OCCURS    "add_throughput count=" = 3
+ * CONTAINS  "Bandwidth benchmark complete"
  */
 /*
  * SESAM-wrapped AArch64 PMU throughput/bandwidth-oriented microbenchmark.
