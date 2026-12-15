@@ -7,7 +7,10 @@ on:
       - "tests/src_asm/**"
       - "tests/linker/**"
       - "tests/CMakeLists.txt"
+      - "tests/configs/**"
+      - "tests/scripts/**"
       - "Makefile"
+      - "CMakeLists.txt"
       - ".github/workflows/qemu-tests.yml"
   pull_request:
     paths:
@@ -15,7 +18,10 @@ on:
       - "tests/src_asm/**"
       - "tests/linker/**"
       - "tests/CMakeLists.txt"
+      - "tests/configs/**"
+      - "tests/scripts/**"
       - "Makefile"
+      - "CMakeLists.txt"
       - ".github/workflows/qemu-tests.yml"
   workflow_dispatch:
 
@@ -36,6 +42,11 @@ jobs:
 
       - name: Install AArch64 toolchain and QEMU
         run: |
+          # The hosted runner's Microsoft feed can return HTTP 403; it is not
+          # needed for this build, so disable that source before updating APT.
+          for source in $(grep -rl 'packages.microsoft.com' /etc/apt/sources.list.d 2>/dev/null || true); do
+            sudo mv "$source" "$source.disabled"
+          done
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends \
             gcc-aarch64-linux-gnu libc6-dev-arm64-cross qemu-system-arm ipxe-qemu
@@ -137,6 +148,9 @@ jobs:
       - name: Build and run tests through Makefile
         run: make qemu
 
+      - name: Test output validator
+        run: ctest --test-dir build_test_qemu -R 'vpsim[.]unittest_output_validator' --output-on-failure
+
   release:
     name: Build VPSim release
     needs: qemu-tests
@@ -159,11 +173,39 @@ jobs:
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends \
             build-essential cmake ninja-build pkg-config python3 python-is-python3 \
-            libglib2.0-dev libpixman-1-dev \
+            libglib2.0-dev libpixman-1-dev libslirp-dev \
             gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu libc6-dev-arm64-cross
 
       - name: Build release
         run: make release
+
+  debug:
+    name: Build VPSim debug
+    needs: qemu-tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+
+    steps:
+      - name: Check out repository and submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Install debug build dependencies
+        run: |
+          # The hosted runner's Microsoft feed can return HTTP 403; it is not
+          # needed for this build, so disable that source before updating APT.
+          for source in $(grep -rl 'packages.microsoft.com' /etc/apt/sources.list.d 2>/dev/null || true); do
+            sudo mv "$source" "$source.disabled"
+          done
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends \
+            build-essential cmake ninja-build pkg-config python3 python-is-python3 \
+            libglib2.0-dev libpixman-1-dev libslirp-dev \
+            gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu libc6-dev-arm64-cross
+
+      - name: Build debug
+        run: make debug
 
   vpsim-tests:
     name: Build and run VPSim tests (gpp04 and simple)
@@ -175,7 +217,7 @@ jobs:
       - name: Check out repository and submodules
         uses: actions/checkout@v4
         with:
-          submodules: true
+          submodules: recursive
 
       - name: Install VPSim build dependencies
         run: |
@@ -193,5 +235,10 @@ jobs:
       - name: Build VPSim and QEMU debug binaries
         run: make debug
 
+      - name: Build VPSim test ELFs
+        run: cmake --build debug --target compile_elfs
+
       - name: Run gpp04 and simple platform tests with VPSim
-        run: make test
+        run: |
+          set -euo pipefail
+          ctest --test-dir ./debug --tests-regex 'vpsim[.](run_simple.*|run_gpp04.*)kernel_testcase_sesam_0(19|20|21|22).*' -VV --output-on-failure

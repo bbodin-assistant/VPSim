@@ -106,6 +106,7 @@ add_custom_target(qemu7
         --disable-libdaxctl                         # (old)
         --disable-libnfs                             # (old)
       # Networking
+        --enable-slirp=git
         --disable-l2tpv3
       #  --disable-slirp # This completely remove networking haha
         --disable-netmap
@@ -137,8 +138,6 @@ add_custom_target(qemu7
         --disable-fuzzing
         --disable-plugins
      # Firmware
-        --disable-blobs                        # (old)
-        --disable-install-blobs
     # User-mode
     --disable-linux-user
         ${QEMU_ENABLE_DEBUG}
