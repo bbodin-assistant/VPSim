@@ -1,15 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <vpsim source="python">
-
-<simulation>
-<log_level>1</log_level>
-<stats_file>@STATS_FILE@</stats_file>
-</simulation>
-
 <platform name="SIMPLE_NO_ROI">
 	<ips>
 		<ModelProvider name="qemuslave">
 			<conversion_factor>3.0</conversion_factor>
+			<qemu_parameters></qemu_parameters>
 			<quantum>65535</quantum>
 			<roi_only>1</roi_only>
 			<domain>1</domain>
@@ -77,6 +72,22 @@
 			<value>max,sve=true</value>
 			<provider>qemuslave</provider>
 		</ModelProviderParam2>
+		<ModelProviderDev name="ModelProviderDev0">
+			<domain>1</domain>
+			<model>gicv3_dist</model>
+			<base_address>16842752</base_address>
+			<size>65536</size>
+			<irq>0</irq>
+			<provider>qemuslave</provider>
+		</ModelProviderDev>
+		<ModelProviderDev name="ModelProviderDev1">
+			<domain>1</domain>
+			<model>gicv3_redist</model>
+			<base_address>17301504</base_address>
+			<size>16777216</size>
+			<irq>4</irq>
+			<provider>qemuslave</provider>
+		</ModelProviderDev>
 		<Interconnect name="system_bus">
 			<domain>1</domain>
 			<latency>2000</latency>
@@ -139,22 +150,6 @@
 			<icache_associativity>4</icache_associativity>
 			<icache_line_size>64</icache_line_size>
 		</ModelProviderCpu>
-		<ModelProviderDev name="ModelProviderDev0">
-			<domain>1</domain>
-			<model>gicv3_dist</model>
-			<base_address>16842752</base_address>
-			<size>65536</size>
-			<irq>0</irq>
-			<provider>qemuslave</provider>
-		</ModelProviderDev>
-		<ModelProviderDev name="ModelProviderDev1">
-			<domain>1</domain>
-			<model>gicv3_redist</model>
-			<base_address>17301504</base_address>
-			<size>16777216</size>
-			<irq>4</irq>
-			<provider>qemuslave</provider>
-		</ModelProviderDev>
 		<Memory name="Memory0">
 			<latency_enable>1</latency_enable>
 			<domain>1</domain>
@@ -246,4 +241,8 @@
 		<link><from port="p1">cpu_3</from><to port="p4">system_bus</to></link>
 	</links>
 </platform>
+<simulation>
+<log_level>1</log_level>
+<stats_file>@STATS_FILE@</stats_file>
+</simulation>
 </vpsim>

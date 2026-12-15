@@ -1,0 +1,645 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<vpsim source="python">
+<platform name="RPI4">
+        <ips>
+                <ModelProvider name="qemuslave">
+                        <conversion_factor>1.5</conversion_factor>
+                        <qemu_parameters></qemu_parameters>
+                        <quantum>1000</quantum>
+                        <roi_only>1</roi_only>
+                        <domain>1</domain>
+                        <path>@VPSIMLIBPATH@</path>
+                        <io_poll_period>1000</io_poll_period>
+                        <notify_main_memory_access>1</notify_main_memory_access>
+                        <simulate_icache>1</simulate_icache>
+                        <notify_ioaccess>0</notify_ioaccess>
+                </ModelProvider>
+                <ModelProviderParam2 name="ModelProviderParam20">
+                        <domain>1</domain>
+                        <option>--accel</option>
+                        <value>tcg,thread=single</value>
+                        <provider>qemuslave</provider>
+                </ModelProviderParam2>
+                <ModelProviderParam2 name="ModelProviderParam21">
+                        <domain>1</domain>
+                        <option>-icount</option>
+                        <value>0</value>
+                        <provider>qemuslave</provider>
+                </ModelProviderParam2>
+                <ModelProviderParam1 name="ModelProviderParam10">
+                        <domain>1</domain>
+                        <option>-nographic</option>
+                        <provider>qemuslave</provider>
+                </ModelProviderParam1>
+                <ModelProviderParam2 name="ModelProviderParam22">
+                        <domain>1</domain>
+                        <option>-machine</option>
+                        <value>qslave</value>
+                        <provider>qemuslave</provider>
+                </ModelProviderParam2>
+                <ModelProviderParam2 name="ModelProviderParam23">
+                        <domain>1</domain>
+                        <option>-monitor</option>
+                        <value>none</value>
+                        <provider>qemuslave</provider>
+                </ModelProviderParam2>
+                <ModelProviderParam1 name="ModelProviderParam11">
+                        <domain>1</domain>
+                        <option>-semihosting</option>
+                        <provider>qemuslave</provider>
+                </ModelProviderParam1>
+                <ModelProviderParam2 name="ModelProviderParam24">
+			<domain>1</domain>
+			<option>-d</option>
+			<value>mmu,in_asm,int,guest_errors</value>
+			<provider>qemuslave</provider>
+		</ModelProviderParam2>
+		<ModelProviderParam2 name="ModelProviderParam25">
+			<domain>1</domain>
+			<option>-D</option>
+			<value>@TRACE_FILE@</value>
+			<provider>qemuslave</provider>
+		</ModelProviderParam2>
+		<ModelProviderParam2 name="ModelProviderParam26">
+                        <domain>1</domain>
+                        <option>-smp</option>
+                        <value>4</value>
+                        <provider>qemuslave</provider>
+                </ModelProviderParam2>
+		<ModelProviderParam2 name="ModelProviderParam27">
+                        <domain>1</domain>
+                        <option>-cpu</option>
+                        <value>max,sve=true</value>
+                        <provider>qemuslave</provider>
+                </ModelProviderParam2>
+				<ModelProviderDev name="ModelProviderDev0">
+			<domain>1</domain>
+			<model>gicv3_dist</model>
+			<base_address>16842752</base_address>
+			<size>65536</size>
+			<irq>0</irq>
+			<provider>qemuslave</provider>
+		</ModelProviderDev>
+		<ModelProviderDev name="ModelProviderDev1">
+			<domain>1</domain>
+			<model>gicv3_redist</model>
+			<base_address>17301504</base_address>
+			<size>16777216</size>
+			<irq>4</irq>
+			<provider>qemuslave</provider>
+		</ModelProviderDev>
+		<Interconnect name="system_bus">
+			<domain>1</domain>
+			<latency>2000</latency>
+			<n_in_ports>4</n_in_ports>
+			<n_out_ports>1</n_out_ports>
+			<is_mesh>0</is_mesh>
+			<mesh_x>0</mesh_x>
+			<mesh_y>0</mesh_y>
+			<router_latency>0</router_latency>
+		</Interconnect>
+                <ModelProviderCpu name="cpu_0">
+                        <domain>1</domain>
+                        <model>max-arm-cpu</model>
+                        <reset_pc>1073741824</reset_pc>
+                        <provider>qemuslave</provider>
+                        <id>0</id>
+                        <quantum>1000</quantum>
+                        <secure>0</secure>
+                        <start_powered_off>0</start_powered_off>
+			<icache_size>49152</icache_size>
+			<icache_associativity>3</icache_associativity>
+                        <icache_line_size>64</icache_line_size>
+                </ModelProviderCpu>
+		<Cache name="icacheL1_0">
+			<home_base_address>0</home_base_address>
+			<home_size>0</home_size>
+			<inclusion_higher>NINE</inclusion_higher>
+			<inclusion_lower>NINE</inclusion_lower>
+			<is_coherent>0</is_coherent>
+			<l1i_simulate>0</l1i_simulate>
+			<nb_interleaved_caches>0</nb_interleaved_caches>
+			<domain>1</domain>
+			<latency>1</latency>
+			<size>49152</size>
+			<line_size>64</line_size>
+			<associativity>3</associativity>
+			<repl_policy>LRU</repl_policy>
+			<writing_policy>WBack</writing_policy>
+			<allocation_policy>WAllocate</allocation_policy>
+			<cpu>0</cpu>
+			<local>1</local>
+			<id>100</id>
+			<level>1</level>
+			<levels_number>1</levels_number>
+			<is_home>0</is_home>
+		</Cache>
+		<Cache name="dcacheL1_0">
+			<home_base_address>0</home_base_address>
+			<home_size>0</home_size>
+			<inclusion_higher>NINE</inclusion_higher>
+			<inclusion_lower>NINE</inclusion_lower>
+			<is_coherent>0</is_coherent>
+			<l1i_simulate>0</l1i_simulate>
+			<nb_interleaved_caches>0</nb_interleaved_caches>
+			<domain>1</domain>
+			<latency>1</latency>
+			<size>32768</size>
+			<line_size>64</line_size>
+			<associativity>2</associativity>
+			<repl_policy>LRU</repl_policy>
+			<writing_policy>WBack</writing_policy>
+			<allocation_policy>WAllocate</allocation_policy>
+			<cpu>0</cpu>
+			<local>1</local>
+			<id>200</id>
+			<level>1</level>
+			<levels_number>2</levels_number>
+			<is_home>0</is_home>
+		</Cache>
+		<CoherentInterconnect name="Inter_CoSim_iL1_0">
+			<latency_enable>1</latency_enable>
+			<memory_interleave_length>0</memory_interleave_length>
+			<slc_interleave_length>0</slc_interleave_length>
+			<domain>1</domain>
+			<latency>0</latency>
+			<n_cache_in>1</n_cache_in>
+			<n_cache_out>0</n_cache_out>
+			<n_home_in>0</n_home_in>
+			<n_home_out>1</n_home_out>
+			<n_mmapped>0</n_mmapped>
+			<n_device>0</n_device>
+			<flitSize>0</flitSize>
+			<memory_word_length>0</memory_word_length>
+			<is_coherent>0</is_coherent>
+			<is_mesh>0</is_mesh>
+			<mesh_x>0</mesh_x>
+			<mesh_y>0</mesh_y>
+			<with_contention>0</with_contention>
+			<contention_interval>0</contention_interval>
+			<buffer_size>0</buffer_size>
+			<virtual_channels>0</virtual_channels>
+			<router_latency>0</router_latency>
+			<link_latency>0</link_latency>
+			<noc_stats_per_initiator_on>0</noc_stats_per_initiator_on>
+		</CoherentInterconnect>
+                <ModelProviderCpu name="cpu_1">
+                        <domain>1</domain>
+                        <model>max-arm-cpu</model>
+                        <reset_pc>1073741824</reset_pc>
+                        <provider>qemuslave</provider>
+                        <id>1</id>
+                        <quantum>1000</quantum>
+                        <secure>0</secure>
+                        <start_powered_off>1</start_powered_off>
+			<icache_size>49152</icache_size>
+			<icache_associativity>3</icache_associativity>
+                        <icache_line_size>64</icache_line_size>
+                </ModelProviderCpu>
+		<Cache name="icacheL1_1">
+			<home_base_address>0</home_base_address>
+			<home_size>0</home_size>
+			<inclusion_higher>NINE</inclusion_higher>
+			<inclusion_lower>NINE</inclusion_lower>
+			<is_coherent>0</is_coherent>
+			<l1i_simulate>0</l1i_simulate>
+			<nb_interleaved_caches>0</nb_interleaved_caches>
+			<domain>1</domain>
+			<latency>1</latency>
+			<size>49152</size>
+			<line_size>64</line_size>
+			<associativity>3</associativity>
+			<repl_policy>LRU</repl_policy>
+			<writing_policy>WBack</writing_policy>
+			<allocation_policy>WAllocate</allocation_policy>
+			<cpu>1</cpu>
+			<local>1</local>
+			<id>101</id>
+			<level>1</level>
+			<levels_number>1</levels_number>
+			<is_home>0</is_home>
+		</Cache>
+		<Cache name="dcacheL1_1">
+			<home_base_address>0</home_base_address>
+			<home_size>0</home_size>
+			<inclusion_higher>NINE</inclusion_higher>
+			<inclusion_lower>NINE</inclusion_lower>
+			<is_coherent>0</is_coherent>
+			<l1i_simulate>0</l1i_simulate>
+			<nb_interleaved_caches>0</nb_interleaved_caches>
+			<domain>1</domain>
+			<latency>1</latency>
+			<size>32768</size>
+			<line_size>64</line_size>
+			<associativity>2</associativity>
+			<repl_policy>LRU</repl_policy>
+			<writing_policy>WBack</writing_policy>
+			<allocation_policy>WAllocate</allocation_policy>
+			<cpu>1</cpu>
+			<local>1</local>
+			<id>201</id>
+			<level>1</level>
+			<levels_number>2</levels_number>
+			<is_home>0</is_home>
+		</Cache>
+		<CoherentInterconnect name="Inter_CoSim_iL1_1">
+			<latency_enable>1</latency_enable>
+			<memory_interleave_length>0</memory_interleave_length>
+			<slc_interleave_length>0</slc_interleave_length>
+			<domain>1</domain>
+			<latency>0</latency>
+			<n_cache_in>1</n_cache_in>
+			<n_cache_out>0</n_cache_out>
+			<n_home_in>0</n_home_in>
+			<n_home_out>1</n_home_out>
+			<n_mmapped>0</n_mmapped>
+			<n_device>0</n_device>
+			<flitSize>0</flitSize>
+			<memory_word_length>0</memory_word_length>
+			<is_coherent>0</is_coherent>
+			<is_mesh>0</is_mesh>
+			<mesh_x>0</mesh_x>
+			<mesh_y>0</mesh_y>
+			<with_contention>0</with_contention>
+			<contention_interval>0</contention_interval>
+			<buffer_size>0</buffer_size>
+			<virtual_channels>0</virtual_channels>
+			<router_latency>0</router_latency>
+			<link_latency>0</link_latency>
+			<noc_stats_per_initiator_on>0</noc_stats_per_initiator_on>
+		</CoherentInterconnect>
+                <ModelProviderCpu name="cpu_2">
+                        <domain>1</domain>
+                        <model>max-arm-cpu</model>
+                        <reset_pc>1073741824</reset_pc>
+                        <provider>qemuslave</provider>
+                        <id>2</id>
+                        <quantum>1000</quantum>
+                        <secure>0</secure>
+                        <start_powered_off>1</start_powered_off>
+			<icache_size>49152</icache_size>
+			<icache_associativity>3</icache_associativity>
+                        <icache_line_size>64</icache_line_size>
+                </ModelProviderCpu>
+		<Cache name="icacheL1_2">
+			<home_base_address>0</home_base_address>
+			<home_size>0</home_size>
+			<inclusion_higher>NINE</inclusion_higher>
+			<inclusion_lower>NINE</inclusion_lower>
+			<is_coherent>0</is_coherent>
+			<l1i_simulate>0</l1i_simulate>
+			<nb_interleaved_caches>0</nb_interleaved_caches>
+			<domain>1</domain>
+			<latency>1</latency>
+			<size>49152</size>
+			<line_size>64</line_size>
+			<associativity>3</associativity>
+			<repl_policy>LRU</repl_policy>
+			<writing_policy>WBack</writing_policy>
+			<allocation_policy>WAllocate</allocation_policy>
+			<cpu>2</cpu>
+			<local>1</local>
+			<id>102</id>
+			<level>1</level>
+			<levels_number>1</levels_number>
+			<is_home>0</is_home>
+		</Cache>
+		<Cache name="dcacheL1_2">
+			<home_base_address>0</home_base_address>
+			<home_size>0</home_size>
+			<inclusion_higher>NINE</inclusion_higher>
+			<inclusion_lower>NINE</inclusion_lower>
+			<is_coherent>0</is_coherent>
+			<l1i_simulate>0</l1i_simulate>
+			<nb_interleaved_caches>0</nb_interleaved_caches>
+			<domain>1</domain>
+			<latency>1</latency>
+			<size>32768</size>
+			<line_size>64</line_size>
+			<associativity>2</associativity>
+			<repl_policy>LRU</repl_policy>
+			<writing_policy>WBack</writing_policy>
+			<allocation_policy>WAllocate</allocation_policy>
+			<cpu>2</cpu>
+			<local>1</local>
+			<id>202</id>
+			<level>1</level>
+			<levels_number>2</levels_number>
+			<is_home>0</is_home>
+		</Cache>
+		<CoherentInterconnect name="Inter_CoSim_iL1_2">
+			<latency_enable>1</latency_enable>
+			<memory_interleave_length>0</memory_interleave_length>
+			<slc_interleave_length>0</slc_interleave_length>
+			<domain>1</domain>
+			<latency>0</latency>
+			<n_cache_in>1</n_cache_in>
+			<n_cache_out>0</n_cache_out>
+			<n_home_in>0</n_home_in>
+			<n_home_out>1</n_home_out>
+			<n_mmapped>0</n_mmapped>
+			<n_device>0</n_device>
+			<flitSize>0</flitSize>
+			<memory_word_length>0</memory_word_length>
+			<is_coherent>0</is_coherent>
+			<is_mesh>0</is_mesh>
+			<mesh_x>0</mesh_x>
+			<mesh_y>0</mesh_y>
+			<with_contention>0</with_contention>
+			<contention_interval>0</contention_interval>
+			<buffer_size>0</buffer_size>
+			<virtual_channels>0</virtual_channels>
+			<router_latency>0</router_latency>
+			<link_latency>0</link_latency>
+			<noc_stats_per_initiator_on>0</noc_stats_per_initiator_on>
+		</CoherentInterconnect>
+                <ModelProviderCpu name="cpu_3">
+                        <domain>1</domain>
+                        <model>max-arm-cpu</model>
+                        <reset_pc>1073741824</reset_pc>
+                        <provider>qemuslave</provider>
+                        <id>3</id>
+                        <quantum>1000</quantum>
+                        <secure>0</secure>
+                        <start_powered_off>1</start_powered_off>
+			<icache_size>49152</icache_size>
+			<icache_associativity>3</icache_associativity>
+                        <icache_line_size>64</icache_line_size>
+                </ModelProviderCpu>
+		<Cache name="icacheL1_3">
+			<home_base_address>0</home_base_address>
+			<home_size>0</home_size>
+			<inclusion_higher>NINE</inclusion_higher>
+			<inclusion_lower>NINE</inclusion_lower>
+			<is_coherent>0</is_coherent>
+			<l1i_simulate>0</l1i_simulate>
+			<nb_interleaved_caches>0</nb_interleaved_caches>
+			<domain>1</domain>
+			<latency>1</latency>
+			<size>49152</size>
+			<line_size>64</line_size>
+			<associativity>3</associativity>
+			<repl_policy>LRU</repl_policy>
+			<writing_policy>WBack</writing_policy>
+			<allocation_policy>WAllocate</allocation_policy>
+			<cpu>3</cpu>
+			<local>1</local>
+			<id>103</id>
+			<level>1</level>
+			<levels_number>1</levels_number>
+			<is_home>0</is_home>
+		</Cache>
+		<Cache name="dcacheL1_3">
+			<home_base_address>0</home_base_address>
+			<home_size>0</home_size>
+			<inclusion_higher>NINE</inclusion_higher>
+			<inclusion_lower>NINE</inclusion_lower>
+			<is_coherent>0</is_coherent>
+			<l1i_simulate>0</l1i_simulate>
+			<nb_interleaved_caches>0</nb_interleaved_caches>
+			<domain>1</domain>
+			<latency>1</latency>
+			<size>32768</size>
+			<line_size>64</line_size>
+			<associativity>2</associativity>
+			<repl_policy>LRU</repl_policy>
+			<writing_policy>WBack</writing_policy>
+			<allocation_policy>WAllocate</allocation_policy>
+			<cpu>3</cpu>
+			<local>1</local>
+			<id>203</id>
+			<level>1</level>
+			<levels_number>2</levels_number>
+			<is_home>0</is_home>
+		</Cache>
+		<CoherentInterconnect name="Inter_CoSim_iL1_3">
+			<latency_enable>1</latency_enable>
+			<memory_interleave_length>0</memory_interleave_length>
+			<slc_interleave_length>0</slc_interleave_length>
+			<domain>1</domain>
+			<latency>0</latency>
+			<n_cache_in>1</n_cache_in>
+			<n_cache_out>0</n_cache_out>
+			<n_home_in>0</n_home_in>
+			<n_home_out>1</n_home_out>
+			<n_mmapped>0</n_mmapped>
+			<n_device>0</n_device>
+			<flitSize>0</flitSize>
+			<memory_word_length>0</memory_word_length>
+			<is_coherent>0</is_coherent>
+			<is_mesh>0</is_mesh>
+			<mesh_x>0</mesh_x>
+			<mesh_y>0</mesh_y>
+			<with_contention>0</with_contention>
+			<contention_interval>0</contention_interval>
+			<buffer_size>0</buffer_size>
+			<virtual_channels>0</virtual_channels>
+			<router_latency>0</router_latency>
+			<link_latency>0</link_latency>
+			<noc_stats_per_initiator_on>0</noc_stats_per_initiator_on>
+		</CoherentInterconnect>
+		<Cache name="cacheL2_0">
+			<home_base_address>0</home_base_address>
+			<home_size>0</home_size>
+			<inclusion_higher>NINE</inclusion_higher>
+			<inclusion_lower>Inclusive</inclusion_lower>
+			<is_coherent>0</is_coherent>
+			<l1i_simulate>1</l1i_simulate>
+			<nb_interleaved_caches>0</nb_interleaved_caches>
+			<domain>1</domain>
+			<latency>10</latency>
+			<size>1048576</size>
+			<line_size>64</line_size>
+			<associativity>16</associativity>
+			<repl_policy>LRU</repl_policy>
+			<writing_policy>WBack</writing_policy>
+			<allocation_policy>WAllocate</allocation_policy>
+			<cpu>-1</cpu>
+			<local>0</local>
+			<id>300</id>
+			<level>2</level>
+			<levels_number>2</levels_number>
+			<is_home>0</is_home>
+		</Cache>
+
+		<CoherentInterconnect name="Inter_L1I_L2">
+			<latency_enable>1</latency_enable>
+			<memory_interleave_length>0</memory_interleave_length>
+			<slc_interleave_length>0</slc_interleave_length>
+			<domain>1</domain>
+			<latency>0</latency>
+			<n_cache_in>4</n_cache_in>
+			<n_cache_out>0</n_cache_out>
+			<n_home_in>0</n_home_in>
+			<n_home_out>1</n_home_out>
+			<n_mmapped>0</n_mmapped>
+			<n_device>0</n_device>
+			<flitSize>0</flitSize>
+			<memory_word_length>0</memory_word_length>
+			<is_coherent>0</is_coherent>
+			<is_mesh>0</is_mesh>
+			<mesh_x>0</mesh_x>
+			<mesh_y>0</mesh_y>
+			<with_contention>0</with_contention>
+			<contention_interval>0</contention_interval>
+			<buffer_size>0</buffer_size>
+			<virtual_channels>0</virtual_channels>
+			<router_latency>0</router_latency>
+			<link_latency>0</link_latency>
+			<noc_stats_per_initiator_on>0</noc_stats_per_initiator_on>
+		</CoherentInterconnect>
+		<CoherentInterconnect name="Inter_L1D_L2">
+			<latency_enable>1</latency_enable>
+			<memory_interleave_length>0</memory_interleave_length>
+			<slc_interleave_length>0</slc_interleave_length>
+			<domain>1</domain>
+			<latency>0</latency>
+			<n_cache_in>4</n_cache_in>
+			<n_cache_out>4</n_cache_out>
+			<n_home_in>1</n_home_in>
+			<n_home_out>1</n_home_out>
+			<n_mmapped>0</n_mmapped>
+			<n_device>0</n_device>
+			<flitSize>0</flitSize>
+			<memory_word_length>0</memory_word_length>
+			<is_coherent>0</is_coherent>
+			<is_mesh>0</is_mesh>
+			<mesh_x>0</mesh_x>
+			<mesh_y>0</mesh_y>
+			<with_contention>0</with_contention>
+			<contention_interval>0</contention_interval>
+			<buffer_size>0</buffer_size>
+			<virtual_channels>0</virtual_channels>
+			<router_latency>0</router_latency>
+			<link_latency>0</link_latency>
+			<noc_stats_per_initiator_on>0</noc_stats_per_initiator_on>
+		</CoherentInterconnect>
+
+                <Memory name="Memory0">
+			<latency_enable>1</latency_enable>
+			<domain>1</domain>
+			<size>4294967296</size>
+			<base_address>1073741824</base_address>
+			<cycle_duration>1</cycle_duration>
+			<write_cycles>30</write_cycles>
+			<read_cycles>100</read_cycles>
+			<channel_width>16</channel_width>
+			<load_elf>0</load_elf>
+			<elf_file></elf_file>
+			<dmi_enable>1</dmi_enable>
+		</Memory>
+                <SystemCCosim name="SystemCCosim0">
+                        <roi_only>1</roi_only>
+                        <domain>1</domain>
+                        <n_out_ports>4</n_out_ports>
+                </SystemCCosim>
+                <Monitor name="Monitor0">
+                        <log_directory>@LOG_DIRECTORY@</log_directory>
+                        <size>4</size>
+                        <domain>1</domain>
+                        <base_address>385875968</base_address>
+                </Monitor>
+		<ModelProviderParam2 name="ModelProviderParam28">
+                        <domain>1</domain>
+                        <option>-m</option>
+                        <value>4096.0M</value>
+                        <provider>qemuslave</provider>
+                </ModelProviderParam2>
+		<ModelProviderParam2 name="ModelProviderParam29">
+                        <domain>1</domain>
+                        <option>-serial</option>
+                        <value>mon:stdio</value>
+                        <provider>qemuslave</provider>
+                </ModelProviderParam2>
+                <ModelProviderDev name="uart0">
+                        <domain>1</domain>
+                        <model>pl011</model>
+			<base_address>150994944</base_address>
+                        <size>4096</size>
+                        <irq>11</irq>
+                        <provider>qemuslave</provider>
+                </ModelProviderDev>
+                <ModelProviderDev name="ModelProviderDev2">
+                        <domain>1</domain>
+                        <model>pcie</model>
+                        <base_address>268435456</base_address>
+                        <size>0</size>
+                        <irq>3</irq>
+                        <provider>qemuslave</provider>
+                </ModelProviderDev>
+                <ModelProviderDev name="net0">
+                        <domain>1</domain>
+                        <model>virtio-mmio</model>
+                        <base_address>169869312</base_address>
+                        <size>4096</size>
+                        <irq>42</irq>
+                        <provider>qemuslave</provider>
+                </ModelProviderDev>
+                <ModelProviderParam2 name="ModelProviderParam210">
+			<domain>1</domain>
+			<option>-device</option>
+			<value>virtio-net-device,netdev=net0</value>
+			<provider>qemuslave</provider>
+		</ModelProviderParam2>
+		<ModelProviderParam2 name="ModelProviderParam211">
+                        <domain>1</domain>
+			<option>-netdev</option>
+			<value>user,net=192.168.0.0/24,id=net0</value>
+                        <provider>qemuslave</provider>
+                </ModelProviderParam2>
+                <ModelProviderDev name="ModelProviderDev3">
+                        <domain>1</domain>
+                        <model>pl031</model>
+			<base_address>151060480</base_address>  <!-- 0x 0901 0000 -->
+                        <size>4096</size>
+                        <irq>44</irq>
+                        <provider>qemuslave</provider>
+                </ModelProviderDev>
+		<ModelProviderParam2 name="ModelProviderParam212">
+			<domain>1</domain>
+			<option>-kernel</option>
+			<value>@ELF_FILE@</value>
+			<provider>qemuslave</provider>
+		</ModelProviderParam2>
+        </ips>
+<links>
+		<link><from port="p1">cpu_0</from><to port="p1">system_bus</to></link>
+		<link><from port="out_data">icacheL1_0</from><to port="cache_in_0">Inter_L1I_L2</to></link>
+		<link><from port="out_data">dcacheL1_0</from><to port="cache_in_0">Inter_L1D_L2</to></link>
+		<link><from port="home_out_0">Inter_CoSim_iL1_0</from><to port="in_data">icacheL1_0</to></link>
+		<link><from port="p1">cpu_1</from><to port="p2">system_bus</to></link>
+		<link><from port="out_data">icacheL1_1</from><to port="cache_in_1">Inter_L1I_L2</to></link>
+		<link><from port="out_data">dcacheL1_1</from><to port="cache_in_1">Inter_L1D_L2</to></link>
+		<link><from port="home_out_0">Inter_CoSim_iL1_1</from><to port="in_data">icacheL1_1</to></link>
+		<link><from port="p1">cpu_2</from><to port="p3">system_bus</to></link>
+		<link><from port="out_data">icacheL1_2</from><to port="cache_in_2">Inter_L1I_L2</to></link>
+		<link><from port="out_data">dcacheL1_2</from><to port="cache_in_2">Inter_L1D_L2</to></link>
+		<link><from port="home_out_0">Inter_CoSim_iL1_2</from><to port="in_data">icacheL1_2</to></link>
+		<link><from port="p1">cpu_3</from><to port="p4">system_bus</to></link>
+		<link><from port="out_data">icacheL1_3</from><to port="cache_in_3">Inter_L1I_L2</to></link>
+		<link><from port="out_data">dcacheL1_3</from><to port="cache_in_3">Inter_L1D_L2</to></link>
+		<link><from port="home_out_0">Inter_CoSim_iL1_3</from><to port="in_data">icacheL1_3</to></link>
+		<link><from port="out_invalidate">cacheL2_0</from><to port="home_in_0">Inter_L1D_L2</to></link>
+		<link><from port="out_data">cacheL2_0</from><to port="p1">Memory0</to></link>
+		<link><from port="p5">system_bus</from><to port="p1">Monitor0</to></link>
+		<link><from port="home_out_0">Inter_L1I_L2</from><to port="in_instruction">cacheL2_0</to></link>
+		<link><from port="home_out_0">Inter_L1D_L2</from><to port="in_data">cacheL2_0</to></link>
+		<link><from port="cache_out_0">Inter_L1D_L2</from><to port="in_invalidate">dcacheL1_0</to></link>
+		<link><from port="cache_out_1">Inter_L1D_L2</from><to port="in_invalidate">dcacheL1_1</to></link>
+		<link><from port="cache_out_2">Inter_L1D_L2</from><to port="in_invalidate">dcacheL1_2</to></link>
+		<link><from port="cache_out_3">Inter_L1D_L2</from><to port="in_invalidate">dcacheL1_3</to></link>
+		<link><from port="fetch_port_0">SystemCCosim0</from><to port="cache_in_0">Inter_CoSim_iL1_0</to></link>
+		<link><from port="fetch_port_1">SystemCCosim0</from><to port="cache_in_0">Inter_CoSim_iL1_1</to></link>
+		<link><from port="fetch_port_2">SystemCCosim0</from><to port="cache_in_0">Inter_CoSim_iL1_2</to></link>
+		<link><from port="fetch_port_3">SystemCCosim0</from><to port="cache_in_0">Inter_CoSim_iL1_3</to></link>
+		<link><from port="data_port_0">SystemCCosim0</from><to port="in_data">dcacheL1_0</to></link>
+		<link><from port="data_port_1">SystemCCosim0</from><to port="in_data">dcacheL1_1</to></link>
+		<link><from port="data_port_2">SystemCCosim0</from><to port="in_data">dcacheL1_2</to></link>
+		<link><from port="data_port_3">SystemCCosim0</from><to port="in_data">dcacheL1_3</to></link>
+	</links>
+</platform>
+<simulation>
+<log_level>1</log_level>
+<stats_file>@STATS_FILE@</stats_file>
+</simulation>
+</vpsim>
