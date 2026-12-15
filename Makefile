@@ -1,5 +1,5 @@
 
-.PHONY: release debug all vpsim qemu
+.PHONY: release debug all vpsim qemu test
 
 all : debug/Makefile release/Makefile vpsim qemu
 	make -C debug/ install_vpsim install_qemu
@@ -15,7 +15,7 @@ debug/Makefile : CMakeLists.txt
 	mkdir debug -p && cd debug && cmake .. -DCMAKE_BUILD_TYPE=Debug
 
 release/Makefile : CMakeLists.txt
-	mkdir release -p && cd release && cmake .. 
+	mkdir release -p && cd release && cmake .. -DCMAKE_BUILD_TYPE=Release
 
 %/vpsim-release/bin/vpsim : %/Makefile
 	make -C $*/ install_vpsim
@@ -23,10 +23,10 @@ release/Makefile : CMakeLists.txt
 %/vpsim-release/lib/qemu/vpsim-qemu.so : %/Makefile
 	make -C $*/ install_qemu
 
-test : debug/Makefile
-	make -C debug/ 
-	ctest --test-dir ./debug --tests-regex vpsim[.]unittest
-	ctest --test-dir ./debug --tests-regex "vpsim[.](run_simple.*|run_gpp04.*)" -VV 
+test : release/Makefile
+	make -C release/
+	ctest --test-dir ./release --tests-regex '^vpsim[.]unittest' --output-on-failure
+	ctest --test-dir ./release --tests-regex '^vpsim[.]run_' -VV --output-on-failure
 
 clean:
 	rm -rf build/ debug/ release/ 

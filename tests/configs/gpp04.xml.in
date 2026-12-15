@@ -2,7 +2,7 @@
 <vpsim source="python">
 
 <simulation>
-<log_level>3</log_level>
+<log_level>2</log_level>
 <stats_file>@STATS_FILE@</stats_file>
 </simulation>
 <platform name="GPP_4_USECASE">
