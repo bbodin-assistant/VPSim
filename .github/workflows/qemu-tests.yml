@@ -208,7 +208,7 @@ jobs:
         run: make debug
 
   vpsim-tests:
-    name: Build and run VPSim tests (gpp04 and simple)
+    name: Build and run all VPSim tests
     needs: qemu-tests
     runs-on: ubuntu-24.04
     timeout-minutes: 120
@@ -238,7 +238,19 @@ jobs:
       - name: Build VPSim test ELFs
         run: cmake --build debug --target compile_elfs
 
-      - name: Run gpp04 and simple platform tests with VPSim
+      - name: Run all generated VPSim tests
         run: |
           set -euo pipefail
-          ctest --test-dir ./debug --tests-regex 'vpsim[.](run_simple.*|run_gpp04.*)kernel_testcase_sesam_0(19|20|21|22).*' -VV --output-on-failure
+          ctest --test-dir ./debug --tests-regex '^vpsim[.]run_' -VV --output-on-failure
+
+      - name: Upload VPSim simulation results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vpsim-results-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            debug/results/**
+            debug/Testing/Temporary/LastTest.log
+            debug/generated/**
+          if-no-files-found: warn
+          retention-days: 14
