@@ -157,6 +157,26 @@ add_custom_target(qemu7
 set(VPSIM_SOURCE_DIR ${CMAKE_SOURCE_DIR}/vpsim-systemc)
 set(VPSIM_BINARY_DIR ${CMAKE_BINARY_DIR}/vpsim-build)
 
+# Use the checked-in SystemC archive instead of relying on Accellera's
+# download server, which is not consistently available in CI.
+set(SYSTEMC_ARCHIVE "${CMAKE_SOURCE_DIR}/thirdparty/systemc-2.3.2.tar.gz")
+if(NOT EXISTS "${SYSTEMC_ARCHIVE}")
+    message(FATAL_ERROR "Vendored SystemC archive not found: ${SYSTEMC_ARCHIVE}")
+endif()
+
+# The pinned vpsim-systemc submodule hard-codes the upstream download URL in
+# its ExternalProject template. Rewrite that URL to the local archive before
+# configuring the subdirectory.
+set(SYSTEMC_DOWNLOAD_TEMPLATE "${VPSIM_SOURCE_DIR}/CMake/CMakeLists-systemc.txt.in")
+file(READ "${SYSTEMC_DOWNLOAD_TEMPLATE}" SYSTEMC_DOWNLOAD_TEMPLATE_CONTENT)
+string(REPLACE
+    "URL https://www.accellera.org/images/downloads/standards/systemc/systemc-2.3.2.tar.gz"
+    "URL ${SYSTEMC_ARCHIVE}"
+    SYSTEMC_DOWNLOAD_TEMPLATE_CONTENT
+    "${SYSTEMC_DOWNLOAD_TEMPLATE_CONTENT}"
+)
+file(WRITE "${SYSTEMC_DOWNLOAD_TEMPLATE}" "${SYSTEMC_DOWNLOAD_TEMPLATE_CONTENT}")
+
 add_subdirectory(${VPSIM_SOURCE_DIR} ${VPSIM_BINARY_DIR})
 
 # The logger unit test exercises LOG_GLOBAL_DEBUG macros directly. Keep those
