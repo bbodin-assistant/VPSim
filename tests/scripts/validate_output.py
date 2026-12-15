@@ -161,7 +161,7 @@ def validate_file(root, path, checks):
             print(f"  PASS EQUALS {actual}")
 
 
-def validate(source_path, output_dir, expected_stats_file=None):
+def validate(source_path, output_dir, expected_stats_file=None, expected_run_file=None):
     root = Path(output_dir)
     if not root.is_dir():
         raise ValidationError(f"output directory does not exist: {root}")
@@ -173,6 +173,14 @@ def validate(source_path, output_dir, expected_stats_file=None):
         if not stats_path.is_file():
             raise ValidationError(f"expected stats file not found: {stats_path}")
         print(f"EXPECTED_STATS_FILE {expected_path}")
+    if expected_run_file:
+        expected_path = Path(expected_run_file)
+        if expected_path.name != expected_run_file or expected_path.is_absolute():
+            raise ValidationError("expected run filename must be a basename")
+        run_path = root / expected_path
+        if not run_path.is_file():
+            raise ValidationError(f"expected run file not found: {run_path}")
+        print(f"EXPECTED_RUN_FILE {expected_path}")
     groups = load_expectations(source_path)
     for group in groups:
         for path in safe_pattern(root, group["path"]):
@@ -184,9 +192,10 @@ def main():
     parser.add_argument("--source", required=True, help="C source containing VPSIM_EXPECT")
     parser.add_argument("--output-dir", required=True, help="simulation output directory")
     parser.add_argument("--expected-stats-file", help="exact expected stats filename within output directory")
+    parser.add_argument("--expected-run-file", help="exact expected run filename within output directory")
     args = parser.parse_args()
     try:
-        validate(args.source, args.output_dir, args.expected_stats_file)
+        validate(args.source, args.output_dir, args.expected_stats_file, args.expected_run_file)
     except (OSError, ValidationError) as exc:
         print(f"OUTPUT VALIDATION FAILED: {exc}", file=sys.stderr)
         return 1
