@@ -159,6 +159,13 @@ set(VPSIM_BINARY_DIR ${CMAKE_BINARY_DIR}/vpsim-build)
 
 add_subdirectory(${VPSIM_SOURCE_DIR} ${VPSIM_BINARY_DIR})
 
+# The logger unit test exercises LOG_GLOBAL_DEBUG macros directly. Keep those
+# macros enabled in the test translation unit even when the application is
+# built in Release mode (where ENABLE_DEBUG is intentionally disabled).
+if(TARGET logger_test)
+    target_compile_definitions(logger_test PRIVATE ENABLE_DEBUG=1)
+endif()
+
 
 
 
