@@ -6,6 +6,12 @@
  * ABSENT    "ERROR"
  * OCCURS    "[Stats] (global) sc_simulation_time" = 1
  * IN_RANGE  "\[Stats\] \(global\) sc_simulation_time\s+([0-9]+)\s+ns" = 1..3600000000000
+ * [*_run.log]
+ * CONTAINS  "AArch64 PMU latency-oriented benchmark"
+ * OCCURS    "load_latency count=" = 3
+ * OCCURS    "store_sequence count=" = 3
+ * OCCURS    "add_latency count=" = 3
+ * CONTAINS  "Latency benchmark complete"
  */
 /*
  * SESAM-wrapped AArch64 PMU latency-oriented microbenchmark.
