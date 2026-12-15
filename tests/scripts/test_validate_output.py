@@ -49,8 +49,8 @@ class OutputValidatorTests(unittest.TestCase):
             ' * CONTAINS "simulation complete"\n'
             ' * ABSENT "fatal error"\n'
             ' * OCCURS "OK" = 2\n'
-            r' * IN_RANGE "sc_simulation_time\\s+(\\d+)\\s+ns" = 1000..1500' + "\n"
-            r' * EQUALS "temperature:\\s+([\\d.]+)" = 25.5'
+            r' * IN_RANGE "sc_simulation_time\s+(\d+)\s+ns" = 1000..1500' + "\n"
+            r' * EQUALS "temperature:\s+([\d.]+)" = 25.5'
         )
         validate(self.source, self.output)
 
@@ -77,14 +77,14 @@ class OutputValidatorTests(unittest.TestCase):
     def test_range_accepts_inclusive_bounds(self):
         self.set_spec(
             ' * [*_stats.log]\n'
-            r' * IN_RANGE "sc_simulation_time\\s+(\\d+)\\s+ns" = 1250..1250'
+            r' * IN_RANGE "sc_simulation_time\s+(\d+)\s+ns" = 1250..1250'
         )
         validate(self.source, self.output)
 
     def test_range_rejects_out_of_range_value(self):
         self.set_spec(
             ' * [*_stats.log]\n'
-            r' * IN_RANGE "sc_simulation_time\\s+(\\d+)\\s+ns" = 1300..1500'
+            r' * IN_RANGE "sc_simulation_time\s+(\d+)\s+ns" = 1300..1500'
         )
         with self.assertRaisesRegex(ValidationError, "outside inclusive range"):
             validate(self.source, self.output)
@@ -92,14 +92,14 @@ class OutputValidatorTests(unittest.TestCase):
     def test_equals_checks_numeric_value(self):
         self.set_spec(
             ' * [*_stats.log]\n'
-            r' * EQUALS "temperature:\\s+([\\d.]+)" = 25.5'
+            r' * EQUALS "temperature:\s+([\d.]+)" = 25.5'
         )
         validate(self.source, self.output)
 
     def test_equals_rejects_different_value(self):
         self.set_spec(
             ' * [*_stats.log]\n'
-            r' * EQUALS "temperature:\\s+([\\d.]+)" = 26'
+            r' * EQUALS "temperature:\s+([\d.]+)" = 26'
         )
         with self.assertRaisesRegex(ValidationError, "does not equal"):
             validate(self.source, self.output)
@@ -109,7 +109,7 @@ class OutputValidatorTests(unittest.TestCase):
             stream.write("sc_simulation_time 1400 ns\n")
         self.set_spec(
             ' * [*_stats.log]\n'
-            r' * IN_RANGE "sc_simulation_time\\s+(\\d+)\\s+ns" = 1000..1500'
+            r' * IN_RANGE "sc_simulation_time\s+(\d+)\s+ns" = 1000..1500'
         )
         with self.assertRaisesRegex(ValidationError, "matched 2 times"):
             validate(self.source, self.output)
