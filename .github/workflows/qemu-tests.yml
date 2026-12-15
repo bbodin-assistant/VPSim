@@ -176,16 +176,8 @@ jobs:
             libglib2.0-dev libpixman-1-dev libslirp-dev \
             gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu libc6-dev-arm64-cross
 
-      - name: Build VPSim and QEMU debug binaries
-        run: make debug
-
-      - name: Build VPSim test ELFs
-        run: cmake --build debug --target compile_elfs
-
-      - name: Run all generated VPSim tests
-        run: |
-          set -euo pipefail
-          ctest --test-dir ./debug --tests-regex '^vpsim[.]run_' -VV --output-on-failure
+      - name: Build and test VPSim in Release mode
+        run: make test
 
       - name: Upload VPSim simulation results
         if: always()
@@ -193,8 +185,8 @@ jobs:
         with:
           name: vpsim-results-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
-            debug/results/**
-            debug/Testing/Temporary/LastTest.log
-            debug/generated/**
+            release/results/**
+            release/Testing/Temporary/LastTest.log
+            release/generated/**
           if-no-files-found: warn
           retention-days: 14
