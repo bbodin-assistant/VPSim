@@ -199,9 +199,9 @@ jobs:
             sudo mv "$source" "$source.disabled"
           done
           sudo apt-get update
-          sudo apt-get install --yes --no-install-recommends \\
-            build-essential cmake ninja-build pkg-config python3 python-is-python3 \\
-            libglib2.0-dev libpixman-1-dev libslirp-dev \\
+          sudo apt-get install --yes --no-install-recommends \
+            build-essential cmake ninja-build pkg-config python3 python-is-python3 \
+            libglib2.0-dev libpixman-1-dev libslirp-dev \
             gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu libc6-dev-arm64-cross
 
       - name: Build debug
