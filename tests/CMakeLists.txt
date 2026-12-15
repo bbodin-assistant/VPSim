@@ -273,7 +273,10 @@ if(DEFINED VPSIM_OUTPUT AND NOT VPSIM_OUTPUT STREQUAL "" )
 
             add_test(
                 NAME ${TESTNAME}_run
-                COMMAND  ${ABS_VPSIM_LOCATION} --run ${GENERATED_XML}
+                COMMAND ${Python3_EXECUTABLE}
+                        ${CMAKE_CURRENT_SOURCE_DIR}/scripts/run_vpsim.py
+                        --output-file ${RUN_FILE}
+                        -- ${ABS_VPSIM_LOCATION} --run ${GENERATED_XML}
             )
             set_tests_properties(${TESTNAME}_run PROPERTIES DEPENDS ${GENERATED_XML})
             set_tests_properties(${TESTNAME}_run PROPERTIES TIMEOUT 3600)
@@ -297,6 +300,7 @@ if(DEFINED VPSIM_OUTPUT AND NOT VPSIM_OUTPUT STREQUAL "" )
                                     --source ${SOURCE_FILE}
                                     --output-dir ${LOG_DIRECTORY}
                                     --expected-stats-file ${UNIT_TEST_NAME}_stats.log
+                                    --expected-run-file ${UNIT_TEST_NAME}_run.log
                         )
                         set_tests_properties(${VALIDATION_TEST} PROPERTIES
                             DEPENDS ${TESTNAME}_run
