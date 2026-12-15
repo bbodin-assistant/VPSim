@@ -159,7 +159,7 @@ if(TEST_BACKEND STREQUAL "QEMU")
             NAME ${QEMU_TEST_NAME}
             COMMAND ${QEMU_SYSTEM_AARCH64} -M virt,virtualization=off -m 2G -cpu max,sve=on,sve-max-vq=1 -nographic -semihosting -smp 4 -kernel ${ELF}
         )
-        set_tests_properties(${QEMU_TEST_NAME} PROPERTIES TIMEOUT 60)
+        set_tests_properties(${QEMU_TEST_NAME} PROPERTIES TIMEOUT 10)
     endforeach()
 endif()
 
@@ -279,7 +279,7 @@ if(DEFINED VPSIM_OUTPUT AND NOT VPSIM_OUTPUT STREQUAL "" )
                         -- ${ABS_VPSIM_LOCATION} --run ${GENERATED_XML}
             )
             set_tests_properties(${TESTNAME}_run PROPERTIES DEPENDS ${GENERATED_XML})
-            set_tests_properties(${TESTNAME}_run PROPERTIES TIMEOUT 3600)
+            set_tests_properties(${TESTNAME}_run PROPERTIES TIMEOUT 10)
             set_tests_properties(${TESTNAME}_run PROPERTIES ENVIRONMENT SYSTEMC_DISABLE_COPYRIGHT_MESSAGE=1)
 
             # Validate declared output expectations after each VPSim simulation.
