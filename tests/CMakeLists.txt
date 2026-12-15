@@ -273,10 +273,13 @@ if(DEFINED VPSIM_OUTPUT AND NOT VPSIM_OUTPUT STREQUAL "" )
 
             add_test(
                 NAME ${TESTNAME}_run
-                COMMAND  ${ABS_VPSIM_LOCATION} --run ${GENERATED_XML}
+                COMMAND ${Python3_EXECUTABLE}
+                        ${CMAKE_CURRENT_SOURCE_DIR}/scripts/run_vpsim.py
+                        --output-file ${RUN_FILE}
+                        -- ${ABS_VPSIM_LOCATION} --run ${GENERATED_XML}
             )
             set_tests_properties(${TESTNAME}_run PROPERTIES DEPENDS ${GENERATED_XML})
-            set_tests_properties(${TESTNAME}_run PROPERTIES TIMEOUT 3600)
+            set_tests_properties(${TESTNAME}_run PROPERTIES TIMEOUT 60)
             set_tests_properties(${TESTNAME}_run PROPERTIES ENVIRONMENT SYSTEMC_DISABLE_COPYRIGHT_MESSAGE=1)
 
             # Validate declared output expectations after each VPSim simulation.
@@ -296,6 +299,8 @@ if(DEFINED VPSIM_OUTPUT AND NOT VPSIM_OUTPUT STREQUAL "" )
                                     ${CMAKE_CURRENT_SOURCE_DIR}/scripts/validate_output.py
                                     --source ${SOURCE_FILE}
                                     --output-dir ${LOG_DIRECTORY}
+                                    --expected-stats-file ${UNIT_TEST_NAME}_stats.log
+                                    --expected-run-file ${UNIT_TEST_NAME}_run.log
                         )
                         set_tests_properties(${VALIDATION_TEST} PROPERTIES
                             DEPENDS ${TESTNAME}_run
@@ -312,6 +317,12 @@ if(DEFINED VPSIM_OUTPUT AND NOT VPSIM_OUTPUT STREQUAL "" )
 endforeach()
 else()
     message(STATUS "VPSIM_OUTPUT not defined, skipping vpsim tests")
+endif()
+
+# Keep every registered CTest case bounded during failure diagnosis.
+get_property(ALL_VPSIM_TESTS DIRECTORY PROPERTY TESTS)
+if(ALL_VPSIM_TESTS)
+    set_tests_properties(${ALL_VPSIM_TESTS} PROPERTIES TIMEOUT 60)
 endif()
 
 message(STATUS "==== Test generation completed ====")
