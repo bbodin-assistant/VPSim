@@ -18,11 +18,6 @@
 #include <qemu.h>
 
 int test_read_base_address() {
-#ifdef SESAM_DISABLED
-    /* The standalone QEMU test uses a RAM stub, not the VPSim Monitor MMIO. */
-    printf_str("SESAM disabled; skipping Monitor base-address check\n");
-    return 0;
-#else
     uint8_t val = sesam_mem[0];
 
     if (val == 42) {
@@ -34,7 +29,6 @@ int test_read_base_address() {
     printf_hex(val);
     printf_str(", expected 2A\n");
     return 1;
-#endif
 }
 
 void c_entry() {
