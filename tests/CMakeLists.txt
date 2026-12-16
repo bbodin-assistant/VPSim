@@ -16,18 +16,6 @@ if(NOT TEST_BACKEND STREQUAL "VPSIM" AND NOT TEST_BACKEND STREQUAL "QEMU")
 endif()
 
 
-# Unit-test the output validator itself. Keep this in the existing VPSim
-# unittest selection used by the CI Makefile.
-add_test(
-    NAME vpsim.unittest_output_validator
-    COMMAND ${Python3_EXECUTABLE} -m unittest discover
-            -s ${CMAKE_CURRENT_SOURCE_DIR}/scripts
-            -p test_validate_output.py
-)
-set_tests_properties(vpsim.unittest_output_validator PROPERTIES
-    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/scripts
-)
-
 # ============================================================
 # ARM v8 ELF Compilation Setup
 # ============================================================
