@@ -19,16 +19,23 @@ def main():
     if not command:
         parser.error("a command is required after --")
 
-    result = subprocess.run(command, capture_output=True, text=True, errors="replace")
-    output = result.stdout + result.stderr
     output_path = Path(args.output_file)
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(output, encoding="utf-8")
 
-    if result.stdout:
-        sys.stdout.write(result.stdout)
-    if result.stderr:
-        sys.stderr.write(result.stderr)
+    # Write directly to the log while VPSim runs. If CTest reaches its
+    # timeout and terminates this wrapper, the output produced so far remains
+    # available for diagnosis instead of being lost in subprocess.PIPE buffers.
+    with output_path.open("w", encoding="utf-8") as output_file:
+        result = subprocess.run(
+            command,
+            stdout=output_file,
+            stderr=subprocess.STDOUT,
+            text=True,
+        )
+
+    output = output_path.read_text(encoding="utf-8", errors="replace")
+    if output:
+        sys.stdout.write(output)
     return result.returncode
 
 
