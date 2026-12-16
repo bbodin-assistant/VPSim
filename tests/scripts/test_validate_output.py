@@ -61,7 +61,7 @@ class OutputValidatorTests(unittest.TestCase):
 
     def test_missing_stats_log_fails(self):
         (self.output / "run_stats.log").unlink()
-        self.set_spec(' * [*_stats.log]\\n * CONTAINS "simulation complete"')
+        self.set_spec(' * [*_stats.log]\n * CONTAINS "simulation complete"')
         with self.assertRaisesRegex(ValidationError, r"expected output file not found: \\*_stats\\.log"):
             validate(self.source, self.output)
 
