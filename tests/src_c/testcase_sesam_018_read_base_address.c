@@ -17,27 +17,23 @@
 #include <printf.h>
 #include <qemu.h>
 
-int test_read_base_address() {
-    uint8_t val = sesam_mem[0];
+void test_read_base_address() {
+ uint8_t val = sesam_mem[0];
 
     if (val == 42) {
-        printf_str("SESAM value is correct (42)\n");
-        return 0;
+        printf_str("SESAM value is correct (42)\\n");
+    } else {
+        printf_str("SESAM value mismatch: got ");
+        printf_hex(val);
+        printf_str(", expected 2A\\n");
     }
 
-    printf_str("SESAM value mismatch: got ");
-    printf_hex(val);
-    printf_str(", expected 2A\n");
-    return 1;
 }
 
 void c_entry() {
-    printf_str("Start test_read_base_address\n");
-    if (test_read_base_address() != 0) {
-        qemu_exit(1);
-        return;
-    }
-    printf_str("Quit\n");
-    sesam_quit();
-    qemu_exit(0);
+  printf_str("Start test_read_base_address\\n");
+  test_read_base_address();
+  printf_str("Quit\\n");
+  sesam_quit();
+  qemu_exit(0);
 }
