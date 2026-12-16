@@ -6,6 +6,9 @@
  * ABSENT    "ERROR"
  * OCCURS    "[Stats] (global) sc_simulation_time" = 1
  * IN_RANGE  "\\[Stats\\] \\(global\\) sc_simulation_time\\s+([0-9]+)\\s+ns" = 1..3600000000000
+ * [*_run.log]
+ * CONTAINS  "SESAM value is correct (42)"
+ * ABSENT    "SESAM value mismatch"
  */
 #include <sesam.h>
 
@@ -14,23 +17,27 @@
 #include <printf.h>
 #include <qemu.h>
 
-void test_read_base_address() {
- uint8_t val = sesam_mem[0];
+int test_read_base_address() {
+    uint8_t val = sesam_mem[0];
 
     if (val == 42) {
         printf_str("SESAM value is correct (42)\n");
-    } else {
-        printf_str("SESAM value mismatch: got ");
-        printf_hex(val);
-        printf_str(", expected 2A\n");
+        return 0;
     }
 
+    printf_str("SESAM value mismatch: got ");
+    printf_hex(val);
+    printf_str(", expected 2A\n");
+    return 1;
 }
 
 void c_entry() {
-  printf_str("Start test_read_base_address\n");
-  test_read_base_address();
-  printf_str("Quit\n");
-  sesam_quit();
-  qemu_exit(0);
+    printf_str("Start test_read_base_address\n");
+    if (test_read_base_address() != 0) {
+        qemu_exit(1);
+        return;
+    }
+    printf_str("Quit\n");
+    sesam_quit();
+    qemu_exit(0);
 }

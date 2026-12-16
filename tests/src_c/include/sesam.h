@@ -7,11 +7,14 @@
 
 #ifdef SESAM_DISABLED
 #include <qemu.h>
-#endif
 
 /* QEMU-only stub: keep direct test accesses in ordinary zero-initialized RAM. */
 static volatile uint8_t sesam_disabled_mem[2];
 #define sesam_mem sesam_disabled_mem
+#else
+/* The Monitor device is mapped at 0x17000000 in the VPSim test platforms. */
+#define sesam_mem ((volatile uint8_t *)0x17000000UL)
+#endif
 
 #define SESAMOP                 0x00
 #define SESAMOP_SHOW            0x01
@@ -62,11 +65,11 @@ void sesam_exec_params() {
 }
 
 void sesam_start_benchmark() {
-    sesam_mem[0] = SESAMOP_START_BENCH; 
+    sesam_mem[0] = SESAMOP_START_BENCH;
 }
 
 void sesam_end_benchmark() {
-    sesam_mem[0] = SESAMOP_END_BENCH; 
+    sesam_mem[0] = SESAMOP_END_BENCH;
 }
 
 void sesam_list() {
@@ -137,7 +140,7 @@ double sesam_get_perf(const char *context, const char *name) {
     char *pos = strstr(buf, pattern);
     if (!pos) {
         return -1.0f;  // not found
-    }   
+    }
     // move pointer after " = "
     pos += strlen(pattern);
 
@@ -155,7 +158,6 @@ void sesam_end_bench_simple() {
     sesam_end_benchmark();
 }
 
-
 #endif /* SESAM_DISABLED */
 
 void loop_forever(void)
@@ -165,6 +167,5 @@ void loop_forever(void)
         __asm__("nop");
     }
 }
-
 
 #endif // __SESAM__
