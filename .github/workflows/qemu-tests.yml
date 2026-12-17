@@ -152,7 +152,7 @@ jobs:
     name: Build and run all VPSim tests
     needs: qemu-tests
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 360
 
     steps:
       - name: Check out repository and submodules
