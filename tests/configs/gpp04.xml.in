@@ -2,14 +2,14 @@
 <vpsim source="python">
 
 <simulation>
-<log_level>2</log_level>
+<log_level>0</log_level>
 <stats_file>@STATS_FILE@</stats_file>
 </simulation>
 <platform name="GPP_4_USECASE">
 	<ips>
 		<ModelProvider name="qemuslave">
 			<conversion_factor>3.0</conversion_factor>
-			<quantum>65535</quantum>
+			<quantum>1000</quantum>
 			<roi_only>1</roi_only>
 			<domain>1</domain>
 			<path>@VPSIMLIBPATH@</path>
