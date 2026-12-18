@@ -287,6 +287,7 @@ if(DEFINED VPSIM_OUTPUT AND NOT VPSIM_OUTPUT STREQUAL "" )
                                     ${CMAKE_CURRENT_SOURCE_DIR}/scripts/validate_output.py
                                     --source ${SOURCE_FILE}
                                     --output-dir ${LOG_DIRECTORY}
+                                    --platform ${XML_BASE}
                                     --expected-stats-file ${UNIT_TEST_NAME}_stats.log
                                     --expected-run-file ${UNIT_TEST_NAME}_run.log
                         )
