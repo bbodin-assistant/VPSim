@@ -223,7 +223,7 @@ if(DEFINED VPSIM_OUTPUT AND NOT VPSIM_OUTPUT STREQUAL "" )
             # Values for replacement (for configure_file)
             
             # XML variables to replace
-            set(LOG_DIRECTORY "${CMAKE_BINARY_DIR}/../results/${UNIT_TEST_NAME}")
+            set(LOG_DIRECTORY "${CMAKE_BINARY_DIR}/results/${UNIT_TEST_NAME}/")
             file(MAKE_DIRECTORY "${LOG_DIRECTORY}")
             
             set(VPSIMLIBPATH  ${ABS_QEMU_LOCATION})
