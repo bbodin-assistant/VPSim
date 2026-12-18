@@ -15,7 +15,7 @@ ASSERTION_RE = re.compile(
     r'^(CONTAINS|ABSENT|OCCURS|IN_RANGE|EQUALS)\s+"((?:\\.|[^"])*)"(?:\s*=\s*(.+))?$'
 )
 NUMBER_RE = re.compile(r"^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$")
-HEADER_RE = re.compile(r"^(?:\\[platform:([^\\]]*)\\]\\s*)?\\[file:([^\\]]+)\\]$")
+HEADER_RE = re.compile(r"^(?:\[platform:([^\]]*)\]\s*)?\[file:([^\]]+)\]$")
 
 
 class ValidationError(Exception):
