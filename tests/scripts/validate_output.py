@@ -51,7 +51,7 @@ def load_expectations(source_path):
             header = HEADER_RE.fullmatch(line)
             if header:
                 platform_pattern, file_pattern = header.groups()
-                platform_pattern = platform_pattern.strip() if platform_pattern else None
+                platform_pattern = platform_pattern.strip() if platform_pattern is not None else None
                 pattern = file_pattern.strip()
                 if platform_pattern == "":
                     raise ValidationError(f"line {line_number}: platform pattern is empty")
