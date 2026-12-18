@@ -2,6 +2,7 @@
 """Validate simulation output against VPSIM_EXPECT assertions in C tests."""
 
 import argparse
+import fnmatch
 import glob
 import math
 import re
@@ -46,10 +47,22 @@ def load_expectations(source_path):
         if not line:
             continue
         if line.startswith("[") and line.endswith("]"):
-            pattern = line[1:-1].strip()
+            header = HEADER_RE.fullmatch(line)
+            if header:
+                platform_pattern, file_pattern = header.groups()
+                platform_pattern = platform_pattern.strip() if platform_pattern else None
+                pattern = file_pattern.strip()
+                if platform_pattern == "":
+                    raise ValidationError(f"line {line_number}: platform pattern is empty")
+            else:
+                # Backward compatibility: [*_stats.log] means [file:*_stats.log].
+                if line.startswith("[file:") or line.startswith("[platform:"):
+                    raise ValidationError(f"line {line_number}: invalid expectation section header: {line}")
+                platform_pattern = None
+                pattern = line[1:-1].strip()
             if not pattern:
                 raise ValidationError(f"line {line_number}: output file pattern is empty")
-            current = {"path": pattern, "checks": []}
+            current = {"platform": platform_pattern, "path": pattern, "checks": []}
             file_checks.append(current)
             continue
         if current is None:
@@ -161,7 +174,7 @@ def validate_file(root, path, checks):
             print(f"  PASS EQUALS {actual}")
 
 
-def validate(source_path, output_dir, expected_stats_file=None, expected_run_file=None):
+def validate(source_path, output_dir, expected_stats_file=None, expected_run_file=None, platform="*"):
     root = Path(output_dir)
     if not root.is_dir():
         raise ValidationError(f"output directory does not exist: {root}")
@@ -182,7 +195,14 @@ def validate(source_path, output_dir, expected_stats_file=None, expected_run_fil
             raise ValidationError(f"expected run file not found: {run_path}")
         print(f"EXPECTED_RUN_FILE {expected_path}")
     groups = load_expectations(source_path)
-    for group in groups:
+    matching_groups = [
+        group for group in groups
+        if group["platform"] is None
+        or fnmatch.fnmatchcase(platform.casefold(), group["platform"].casefold())
+    ]
+    if not matching_groups:
+        print(f"NO PLATFORM-SPECIFIC EXPECTATIONS for {platform}")
+    for group in matching_groups:
         for path in safe_pattern(root, group["path"]):
             validate_file(root, path, group["checks"])
 
@@ -191,11 +211,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", required=True, help="C source containing VPSIM_EXPECT")
     parser.add_argument("--output-dir", required=True, help="simulation output directory")
+    parser.add_argument("--platform", default="*", help="platform name used to select VPSIM_EXPECT sections")
     parser.add_argument("--expected-stats-file", help="exact expected stats filename within output directory")
     parser.add_argument("--expected-run-file", help="exact expected run filename within output directory")
     args = parser.parse_args()
     try:
-        validate(args.source, args.output_dir, args.expected_stats_file, args.expected_run_file)
+        validate(args.source, args.output_dir, args.expected_stats_file, args.expected_run_file, args.platform)
     except (OSError, ValidationError) as exc:
         print(f"OUTPUT VALIDATION FAILED: {exc}", file=sys.stderr)
         return 1
