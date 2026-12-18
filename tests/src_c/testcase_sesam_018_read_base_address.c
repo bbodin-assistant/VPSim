@@ -18,50 +18,21 @@
 #include <qemu.h>
 
 void test_read_base_address() {
- uint8_t val = sesam_mem[0];
+    uint8_t val = sesam_mem[0];
 
     if (val == 42) {
-<<<<<<< HEAD
-<<<<<<< HEAD
-        printf_str("SESAM value is correct (42)\n");
-    } else {
-        printf_str("SESAM value mismatch: got ");
-        printf_hex(val);
-        printf_str(", expected 2A\n");
-=======
         printf_str("SESAM value is correct (42)\\n");
     } else {
         printf_str("SESAM value mismatch: got ");
         printf_hex(val);
         printf_str(", expected 2A\\n");
->>>>>>> b7b78c9 (Pull upstream SESAM test rollback)
-=======
-        printf_str("SESAM value is correct (42)\n");
-    } else {
-        printf_str("SESAM value mismatch: got ");
-        printf_hex(val);
-        printf_str(", expected 2A\n");
->>>>>>> f0c38da (Fix escaped newlines in upstream SESAM rollback)
     }
-
 }
 
 void c_entry() {
-<<<<<<< HEAD
-<<<<<<< HEAD
-  printf_str("Start test_read_base_address\n");
-  test_read_base_address();
-  printf_str("Quit\n");
-=======
-  printf_str("Start test_read_base_address\\n");
-  test_read_base_address();
-  printf_str("Quit\\n");
->>>>>>> b7b78c9 (Pull upstream SESAM test rollback)
-=======
-  printf_str("Start test_read_base_address\n");
-  test_read_base_address();
-  printf_str("Quit\n");
->>>>>>> f0c38da (Fix escaped newlines in upstream SESAM rollback)
-  sesam_quit();
-  qemu_exit(0);
+    printf_str("Start test_read_base_address\\n");
+    test_read_base_address();
+    printf_str("Quit\\n");
+    sesam_quit();
+    qemu_exit(0);
 }
