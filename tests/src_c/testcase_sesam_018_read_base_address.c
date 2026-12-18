@@ -22,6 +22,7 @@ void test_read_base_address() {
 
     if (val == 42) {
 <<<<<<< HEAD
+<<<<<<< HEAD
         printf_str("SESAM value is correct (42)\n");
     } else {
         printf_str("SESAM value mismatch: got ");
@@ -34,11 +35,19 @@ void test_read_base_address() {
         printf_hex(val);
         printf_str(", expected 2A\\n");
 >>>>>>> b7b78c9 (Pull upstream SESAM test rollback)
+=======
+        printf_str("SESAM value is correct (42)\n");
+    } else {
+        printf_str("SESAM value mismatch: got ");
+        printf_hex(val);
+        printf_str(", expected 2A\n");
+>>>>>>> f0c38da (Fix escaped newlines in upstream SESAM rollback)
     }
 
 }
 
 void c_entry() {
+<<<<<<< HEAD
 <<<<<<< HEAD
   printf_str("Start test_read_base_address\n");
   test_read_base_address();
@@ -48,6 +57,11 @@ void c_entry() {
   test_read_base_address();
   printf_str("Quit\\n");
 >>>>>>> b7b78c9 (Pull upstream SESAM test rollback)
+=======
+  printf_str("Start test_read_base_address\n");
+  test_read_base_address();
+  printf_str("Quit\n");
+>>>>>>> f0c38da (Fix escaped newlines in upstream SESAM rollback)
   sesam_quit();
   qemu_exit(0);
 }
