@@ -176,14 +176,14 @@ def validate_file(root, path, checks):
 
 
 def validate(source_path, output_dir, expected_stats_file=None, expected_run_file=None, platform="*"):
-    root = Path(output_dir)
+    root = Path(output_dir).resolve()
     if not root.is_dir():
         raise ValidationError(f"output directory does not exist: {root}")
     if expected_stats_file:
         expected_path = Path(expected_stats_file)
         if expected_path.name != expected_stats_file or expected_path.is_absolute():
             raise ValidationError("expected stats filename must be a basename")
-        stats_path = root / expected_path
+        stats_path = (root / expected_path).resolve()
         if not stats_path.is_file():
             raise ValidationError(f"expected stats file not found: {stats_path}")
         print(f"EXPECTED_STATS_FILE {expected_path}")
@@ -191,7 +191,7 @@ def validate(source_path, output_dir, expected_stats_file=None, expected_run_fil
         expected_path = Path(expected_run_file)
         if expected_path.name != expected_run_file or expected_path.is_absolute():
             raise ValidationError("expected run filename must be a basename")
-        run_path = root / expected_path
+        run_path = (root / expected_path).resolve()
         if not run_path.is_file():
             raise ValidationError(f"expected run file not found: {run_path}")
         print(f"EXPECTED_RUN_FILE {expected_path}")

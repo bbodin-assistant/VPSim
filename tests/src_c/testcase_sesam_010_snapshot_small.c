@@ -1,12 +1,28 @@
 /*
  * VPSIM_EXPECT:
  * [*_stats.log]
- * CONTAINS  "[Stats] (global) real_execution_time"
- * CONTAINS  "[Stats] (global) sc_simulation_time"
  * ABSENT    "ERROR"
- * OCCURS    "[Stats] (global) sc_simulation_time" = 1
- * IN_RANGE  "\\[Stats\\] \\(global\\) sc_simulation_time\\s+([0-9]+)\\s+ns" = 1..3600000000000
+ * CONTAINS  "system_bus: written_bytes[0] ="
+ * IN_RANGE  "cpu_0: executed_instructions = ([0-9]+)" = 15000..17000
+
+ *
+ * [*_run.log]
+ * CONTAINS  "Snapshot file (STATS_NONDELAYED)"
+ * OCCURS    "Snapshot file" = 4
+ * ABSENT    "CRITICAL"
+ * ABSENT    "FAILED"
+ * ABSENT    "SEGFAULT"
+ *
+ * [sesamSnapshot_snap_empty_1.log]
+ * CONTAINS  "(system_bus)"
+ * [sesamSnapshot_snap_100_100_2.log]
+ * CONTAINS  "(system_bus)"
+ * [sesamSnapshot_snap_100_200_3.log]
+ * CONTAINS  "(system_bus)"
+ * [sesamSnapshot_snap_200_300_4.log]
+ * CONTAINS  "(system_bus)"
  */
+
 #include <sesam.h>
 
 #include <stress.h>
