@@ -73,6 +73,10 @@ def load_expectations(source_path):
         if not match:
             raise ValidationError(f"line {line_number}: invalid assertion: {line}")
         command, expression, argument = match.groups()
+        # VPSIM_EXPECT expressions are written in comment text, not C string
+        # literals. Collapse doubled backslashes so regex escapes such as
+        # \\s and \\( reach re.compile() as intended.
+        expression = expression.replace("\\\\", "\\")
         if command in ("CONTAINS", "ABSENT"):
             if argument is not None:
                 raise ValidationError(f"line {line_number}: {command} does not take a value")
