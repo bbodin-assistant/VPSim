@@ -795,7 +795,7 @@
 		<ModelProviderDev name="uart0">
 			<domain>1</domain>
 			<model>pl011</model>
-			<base_address>134217728</base_address>
+			<base_address>150994944</base_address>
 			<size>4096</size>
 			<irq>11</irq>
 			<provider>qemuslave</provider>
