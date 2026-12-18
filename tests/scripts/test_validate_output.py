@@ -58,29 +58,29 @@ class OutputValidatorTests(unittest.TestCase):
 
     def test_platform_sections_match_globs_case_insensitively(self):
         self.set_spec(
-            ' * [platform:GPP*] [file:*_stats.log]\\n'
-            ' * CONTAINS "simulation complete"\\n'
-            ' * [platform:rpi4] [file:missing.log]\\n'
+            ' * [platform:GPP*] [file:*_stats.log]\n'
+            ' * CONTAINS "simulation complete"\n'
+            ' * [platform:rpi4] [file:missing.log]\n'
             ' * CONTAINS "anything"'
         )
         validate(self.source, self.output, platform="gpp04")
 
     def test_platform_sections_are_skipped_for_other_platforms(self):
         self.set_spec(
-            ' * [platform:rpi4] [file:missing.log]\\n'
+            ' * [platform:rpi4] [file:missing.log]\n'
             ' * CONTAINS "anything"'
         )
         validate(self.source, self.output, platform="simple")
 
     def test_file_only_section_applies_to_any_platform(self):
         self.set_spec(
-            ' * [file:*_stats.log]\\n'
+            ' * [file:*_stats.log]\n'
             ' * CONTAINS "simulation complete"'
         )
         validate(self.source, self.output, platform="rpi4")
 
     def test_empty_platform_pattern_is_rejected(self):
-        self.set_spec(' * [platform:] [file:*_stats.log]\\n * CONTAINS "anything"')
+        self.set_spec(' * [platform:] [file:*_stats.log]\n * CONTAINS "anything"')
         with self.assertRaisesRegex(ValidationError, "platform pattern is empty"):
             load_expectations(self.source)
 
