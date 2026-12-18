@@ -3,6 +3,8 @@
  * [*_stats.log]
  * ABSENT    "ERROR"
  * CONTAINS  "system_bus: written_bytes[0] ="
+ * IN_RANGE  "cpu_0: load_store = ([0-9]+)" = 7200..7600
+ * [platform:gpp04] [file:*_stats.log]
  * IN_RANGE  "cpu_0: executed_instructions = ([0-9]+)" = 15000..17000
 
  *
