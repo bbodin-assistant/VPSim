@@ -182,10 +182,12 @@ file(WRITE "${SYSTEMC_DOWNLOAD_TEMPLATE}" "${SYSTEMC_DOWNLOAD_TEMPLATE_CONTENT}"
 # records consumed by VPSIM_EXPECT without changing the existing counters.
 set(VPSIM_STATS_HEADER "${VPSIM_SOURCE_DIR}/core/vpsimModule/include/vpsimModule/VpsimIp.hpp")
 file(READ "${VPSIM_STATS_HEADER}" VPSIM_STATS_HEADER_CONTENT)
-set(VPSIM_STATS_MARKER "        static void GatherStatsAndTerminate(vpsim::Logger& logger) { // TODO: This one terminates this is not cool 
+string(FIND "${VPSIM_STATS_HEADER_CONTENT}" "[Stats] (global) real_execution_time" VPSIM_STATS_ALREADY_PATCHED)
+if(VPSIM_STATS_ALREADY_PATCHED EQUAL -1)
+    set(VPSIM_STATS_MARKER "        static void GatherStatsAndTerminate(vpsim::Logger& logger) { // TODO: This one terminates this is not cool 
 
             for (auto typeIter = AllInstances.begin(); typeIter != AllInstances.end(); ++typeIter) {")
-set(VPSIM_STATS_REPLACEMENT "        static void GatherStatsAndTerminate(vpsim::Logger& logger) { // TODO: This one terminates this is not cool 
+    set(VPSIM_STATS_REPLACEMENT "        static void GatherStatsAndTerminate(vpsim::Logger& logger) { // TODO: This one terminates this is not cool 
 
             const auto realExecutionTimeMs = std::chrono::duration_cast<std::chrono::milliseconds>(
                 std::chrono::system_clock::now() - mStartTime).count();
@@ -197,12 +199,13 @@ set(VPSIM_STATS_REPLACEMENT "        static void GatherStatsAndTerminate(vpsim::
                               << simulationTimeNs << \" ns\" << std::endl;
 
             for (auto typeIter = AllInstances.begin(); typeIter != AllInstances.end(); ++typeIter) {")
-string(FIND "${VPSIM_STATS_HEADER_CONTENT}" "${VPSIM_STATS_MARKER}" VPSIM_STATS_MARKER_INDEX)
-if(VPSIM_STATS_MARKER_INDEX EQUAL -1)
-    message(FATAL_ERROR "Could not locate the SystemC global statistics serialization point")
+    string(FIND "${VPSIM_STATS_HEADER_CONTENT}" "${VPSIM_STATS_MARKER}" VPSIM_STATS_MARKER_INDEX)
+    if(VPSIM_STATS_MARKER_INDEX EQUAL -1)
+        message(FATAL_ERROR "Could not locate the SystemC global statistics serialization point")
+    endif()
+    string(REPLACE "${VPSIM_STATS_MARKER}" "${VPSIM_STATS_REPLACEMENT}" VPSIM_STATS_HEADER_CONTENT "${VPSIM_STATS_HEADER_CONTENT}")
+    file(WRITE "${VPSIM_STATS_HEADER}" "${VPSIM_STATS_HEADER_CONTENT}")
 endif()
-string(REPLACE "${VPSIM_STATS_MARKER}" "${VPSIM_STATS_REPLACEMENT}" VPSIM_STATS_HEADER_CONTENT "${VPSIM_STATS_HEADER_CONTENT}")
-file(WRITE "${VPSIM_STATS_HEADER}" "${VPSIM_STATS_HEADER_CONTENT}")
 
 add_subdirectory(${VPSIM_SOURCE_DIR} ${VPSIM_BINARY_DIR})
 
