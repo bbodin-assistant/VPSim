@@ -231,7 +231,7 @@ set(OUTPUT_FOLDER "${CMAKE_BINARY_DIR}/vpsim-release/")
 set(QEMU_OUTPUT  "${OUTPUT_FOLDER}/lib/qemu/vpsim-qemu.so")
 set(QEMU7_OUTPUT  "${OUTPUT_FOLDER}/lib/qemu/vpsim-qemu7.so")
 set(QEMU9_OUTPUT  "${OUTPUT_FOLDER}/lib/qemu/vpsim-qemu9.so")
-set(VPSIM_OUTPUT "${CMAKE_BINARY_DIR}/vpsim-release/bin/vpsim")
+set(VPSIM_OUTPUT "${OUTPUT_FOLDER}/bin/vpsim")
 
 MESSAGE(STATUS "VPSIM_OUTPUT IS ${VPSIM_OUTPUT}")
 # Custom command to copy QEMU binary
