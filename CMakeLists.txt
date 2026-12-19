@@ -177,35 +177,6 @@ string(REPLACE
 )
 file(WRITE "${SYSTEMC_DOWNLOAD_TEMPLATE}" "${SYSTEMC_DOWNLOAD_TEMPLATE_CONTENT}")
 
-# The SystemC logger collects global timing data, but its final stats dump
-# currently serializes only per-component counters. Emit the global timing
-# records consumed by VPSIM_EXPECT without changing the existing counters.
-set(VPSIM_STATS_HEADER "${VPSIM_SOURCE_DIR}/core/vpsimModule/include/vpsimModule/VpsimIp.hpp")
-file(READ "${VPSIM_STATS_HEADER}" VPSIM_STATS_HEADER_CONTENT)
-string(FIND "${VPSIM_STATS_HEADER_CONTENT}" "[Stats] (global) real_execution_time" VPSIM_STATS_ALREADY_PATCHED)
-if(VPSIM_STATS_ALREADY_PATCHED EQUAL -1)
-    set(VPSIM_STATS_MARKER "        static void GatherStatsAndTerminate(vpsim::Logger& logger) { // TODO: This one terminates this is not cool 
-
-            for (auto typeIter = AllInstances.begin(); typeIter != AllInstances.end(); ++typeIter) {")
-    set(VPSIM_STATS_REPLACEMENT "        static void GatherStatsAndTerminate(vpsim::Logger& logger) { // TODO: This one terminates this is not cool 
-
-            const auto realExecutionTimeMs = std::chrono::duration_cast<std::chrono::milliseconds>(
-                std::chrono::system_clock::now() - mStartTime).count();
-            const auto simulationTimeNs = static_cast<uint64_t>(
-                sc_time_stamp().to_seconds() * 1.0e9 + 0.5);
-            logger.logStats() << \"[Stats] (global) real_execution_time \"
-                              << realExecutionTimeMs << \" ms\" << std::endl;
-            logger.logStats() << \"[Stats] (global) sc_simulation_time \"
-                              << simulationTimeNs << \" ns\" << std::endl;
-
-            for (auto typeIter = AllInstances.begin(); typeIter != AllInstances.end(); ++typeIter) {")
-    string(FIND "${VPSIM_STATS_HEADER_CONTENT}" "${VPSIM_STATS_MARKER}" VPSIM_STATS_MARKER_INDEX)
-    if(VPSIM_STATS_MARKER_INDEX EQUAL -1)
-        message(FATAL_ERROR "Could not locate the SystemC global statistics serialization point")
-    endif()
-    string(REPLACE "${VPSIM_STATS_MARKER}" "${VPSIM_STATS_REPLACEMENT}" VPSIM_STATS_HEADER_CONTENT "${VPSIM_STATS_HEADER_CONTENT}")
-    file(WRITE "${VPSIM_STATS_HEADER}" "${VPSIM_STATS_HEADER_CONTENT}")
-endif()
 
 add_subdirectory(${VPSIM_SOURCE_DIR} ${VPSIM_BINARY_DIR})
 
